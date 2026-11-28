@@ -407,7 +407,9 @@
     // 29.11: „Pomiń” = przejście do następnej / poprzedniej sekcji tym samym mechanizmem co przewijanie modułów (równo na granicy)
     if (window.WFS && window.WFS.leave(s.track, dir)) return;
     var r = s.track.getBoundingClientRect(), top = r.top + window.pageYOffset;
-    var to = dir > 0 ? top + s.track.offsetHeight - window.innerHeight + Math.round(window.innerHeight * 0.35) : Math.max(0, top - Math.round(window.innerHeight * 0.55));
+    // 29.11: równo — w dół następna treść zaczyna się tuż pod przypiętym menu, w górę poprzednia kończy się na dole ekranu
+    var nb = document.querySelector('.rd-navbar'), nh = nb && getComputedStyle(nb).position === 'fixed' && nb.offsetHeight < 140 ? nb.offsetHeight : (window.innerWidth >= 1200 ? 77 : 56);
+    var to = dir > 0 ? top + s.track.offsetHeight - nh : Math.max(0, top - window.innerHeight);
     html.style.overflow = '';
     s.idx = dir > 0 ? s.last : 0; s.busy = true;
     clearTimeout(s._t); s._t = setTimeout(function () { s.busy = false; }, 800);

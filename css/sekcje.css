@@ -103,3 +103,7 @@ html.wfs-moving .wfs-next { transition-duration: .15s; }
   .wfs-next { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(238, 243, 255, .92); }
   html.wfs-dark .wfs-next { background: rgba(10, 14, 40, .88); }
 }
+
+/* 29.11: bez przewijania moduł po module — kotwice (menu, stopka, wejście z podstron) zatrzymują sekcję pod przypiętym menu */
+section[id], #footer-placeholder, #poznaj-siebie { scroll-margin-top: 78px; }
+@media (max-width: 1199px) { section[id], #footer-placeholder, #poznaj-siebie { scroll-margin-top: 58px; } }

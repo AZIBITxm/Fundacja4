@@ -594,13 +594,13 @@ html.wft-lock, html.wft-lock body { overflow: hidden; }
 /* ===== 29.11 (Adam): przewijanie moduł po module (js/sekcje.js + css/sekcje.css) ===== */
 /* baner na jeden ekran: szerszy, niższy szklany panel */
 @media (min-width: 992px) {
-  html.wfs-on .wft-hero { height: var(--wfs-vh, 100vh); min-height: 560px; padding: 96px 0 34px; display: flex; align-items: center; box-sizing: border-box; }
-  html.wfs-on .wft-hero > .container { width: 100%; }
-  html.wfs-on .wft-hero__panel { max-width: 1000px; padding: 30px 40px 28px; }
-  html.wfs-on .wft-hero .wfh-box { max-width: 860px; margin-top: 16px; }
-  html.wfs-on .wft-hero .wfd-actions { margin-top: 18px; }
+  .wft-hero { height: 100vh; min-height: 560px; padding: 96px 0 34px; display: flex; align-items: center; box-sizing: border-box; }
+  .wft-hero > .container { width: 100%; }
+  .wft-hero__panel { max-width: 1000px; padding: 30px 40px 28px; }
+  .wft-hero .wfh-box { max-width: 860px; margin-top: 16px; }
+  .wft-hero .wfd-actions { margin-top: 18px; }
 }
-@media (max-width: 991px) { html.wfs-on .wft-hero { min-height: var(--wfs-vh, 100svh); } }
+@media (max-width: 991px) { .wft-hero { min-height: 100svh; } }
 /* pasek z hasłami + nagłówek „Moduły programu” = jeden ekran (--wfs-tickfill liczy js/sekcje.js) */
 html.wfs-on .wft-deck__head { margin-top: calc(var(--wfs-tickfill, 0px) * .45); margin-bottom: calc(var(--wfs-tickfill, 0px) * .55); }
 /* „Świadome wybory na co dzień” — cały ekran, kafelek na środku */
