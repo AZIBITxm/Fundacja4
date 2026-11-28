@@ -980,6 +980,28 @@ $(function() {
 				}
 			} );
 
+			// 2026-11-29 (płynność): uchwyty przewijania motywu (menu przypinane, podświetlanie sekcji, paralaksa) wołane najwyżej raz na klatkę
+			// — wcześniej przy każdym zdarzeniu przewijania liczyły pozycje sekcji, co na telefonie dawało szarpanie
+			$( window ).on( 'load', function () {
+				setTimeout( function () {
+					[ window, document ].forEach( function ( target ) {
+						var ev = $._data( target, 'events' );
+						( ev && ev.scroll || [] ).forEach( function ( h ) {
+							if ( h.handler._wfRaf ) return;
+							var orig = h.handler, pending = false, self, args;
+							var wrapped = function () {
+								self = this; args = arguments;
+								if ( pending ) return;
+								pending = true;
+								requestAnimationFrame( function () { pending = false; orig.apply( self, args ); } );
+							};
+							wrapped._wfRaf = true; wrapped.guid = orig.guid;
+							h.handler = wrapped;
+						} );
+					} );
+				}, 0 );
+			} );
+
 			// 2026-11-29 (Adam): na telefonie stuknięcie w pozycję menu od razu chowa menu (strona jedzie do sekcji / otwiera podstronę)
 			$( document ).on( 'click', '.rd-navbar-nav a', function () {
 				var $toggle = $( '.rd-navbar-toggle' ).first();

@@ -71,13 +71,18 @@
   }
   var deckAct = 0;
   function deckTrack() { return deckSec.querySelector('.wft-deck__track'); }
-  function drawDeck() {
+  // 29.11 (płynność): wymiary sceny talii czytane raz (i po zmianie rozmiaru okna), nie w każdej klatce
+  var deckH = 0, deckC = 0;
+  function deckDims() { deckH = deck.clientHeight; deckC = cards[0].offsetHeight; }
+  function drawDeck(r) {
     if (!deck || reduce || !cards.length) return;
-    var tr = deckTrack(), r = tr.getBoundingClientRect(), total = Math.max(1, r.height - window.innerHeight);
+    if (!r) r = deckTrack().getBoundingClientRect();
+    if (!deckH) deckDims();
+    var total = Math.max(1, r.height - window.innerHeight);
     var prog = clamp(-r.top / total, 0, 1), n = cards.length, f = prog * (n - 1);
     // Efekt 3D (Adam 28.11.2026): czekające płyty leżą płasko „na podłodze”, aktualna stoi pionowo,
     // przewinięte kładą się płasko „pod sufitem”. Przy kroku kolejna podnosi się z podłogi, a poprzednia kładzie u góry.
-    var H = deck.clientHeight, C = cards[0].offsetHeight, TOP = window.innerWidth < 768 ? 34 : 46;
+    var H = deckH, C = deckC, TOP = window.innerWidth < 768 ? 34 : 46;
     var FLAT = 74, GAP = 12, DEPTH = 90, PERS = window.innerWidth < 768 ? 900 : 1400;
     cards.forEach(function (el, i) {
       var d = i - f, y, rx = 0, z = 0, br = 1, op = 1, origin;
@@ -103,12 +108,16 @@
       // aktualna na wierzchu; wjeżdżająca nad wszystkimi; leżące — bliższa nad dalszą
       el.style.zIndex = (d > 0.001 && d < 0.999) ? 300 : Math.round(200 - Math.abs(d) * 10);
     });
-    deckAct = clamp(Math.round(f), 0, n - 1);
-    cards.forEach(function (el, i) { el.classList.toggle('is-act', i === deckAct); el.setAttribute('tabindex', i === deckAct ? '0' : '-1'); });
-    if (deckNo) deckNo.textContent = '0' + (deckAct + 1);
+    var act = clamp(Math.round(f), 0, n - 1);
+    if (act !== deckAct || !deckDrawn) {
+      deckAct = act; deckDrawn = true;
+      cards.forEach(function (el, i) { el.classList.toggle('is-act', i === deckAct); el.setAttribute('tabindex', i === deckAct ? '0' : '-1'); });
+      if (deckNo) deckNo.textContent = '0' + (deckAct + 1);
+      deckSec.style.setProperty('--dc', mods[deckAct].color);
+    }
     if (deckBar) deckBar.style.setProperty('--dp', (prog * 100).toFixed(1) + '%');
-    deckSec.style.setProperty('--dc', mods[deckAct].color);
   }
+  var deckDrawn = false;
   function deckGo(i) {   // klik w pasek czekającej płyty → przewiń tak, żeby wjechała na wierzch
     var tr = deckTrack(), top = tr.getBoundingClientRect().top + window.pageYOffset, total = tr.offsetHeight - window.innerHeight;
     if (deckStep) { deckStep.go(i); return; }
@@ -128,7 +137,7 @@
   function tick(t) {
     if (!tickOn) return;
     rows.forEach(function (row) {
-      var inn = row.firstChild, W = inn.scrollWidth / 3, dir = +row.getAttribute('data-tick');
+      var inn = row.firstChild, W = row._w || (row._w = inn.scrollWidth / 3), dir = +row.getAttribute('data-tick');
       var off = (t * 0.035 + window.pageYOffset * 0.45) % W;
       inn.style.transform = 'translate3d(' + (dir > 0 ? -off : off - W).toFixed(1) + 'px,0,0)';
     });
@@ -153,11 +162,14 @@
     return { el: el, words: [].slice.call(el.querySelectorAll('.wft-w')) };
   });
   if (reduce) fills.forEach(function (f) { f.words.forEach(function (w) { w.classList.add('on'); }); });
-  function drawFill() {
+  function readFill() { return fills.map(function (f) { return f.el.getBoundingClientRect().top; }); }
+  function drawFill(tops) {
     if (reduce) return;
-    fills.forEach(function (f) {
-      var r = f.el.getBoundingClientRect(), p = clamp((window.innerHeight * 0.88 - r.top) / (window.innerHeight * 0.5), 0, 1), k = Math.round(p * f.words.length);
-      f.words.forEach(function (w, i) { w.classList.toggle('on', i < k); });
+    if (!tops) tops = readFill();
+    fills.forEach(function (f, j) {
+      var p = clamp((window.innerHeight * 0.88 - tops[j]) / (window.innerHeight * 0.5), 0, 1), k = Math.round(p * f.words.length);
+      if (k === f.k) return;
+      f.k = k; f.words.forEach(function (w, i) { w.classList.toggle('on', i < k); });
     });
   }
 
@@ -203,25 +215,27 @@
       sv.from = sv.to; sv.to = tgt; sv.t0 = performance.now();
       if (!sv.run) { sv.run = true; requestAnimationFrame(sceneLoop); }
     }
-    renderScene();
+    if (!sv.drawn) { sv.drawn = true; renderScene(); }
   }
   function sceneLoop() {
     renderScene();
     if (performance.now() - sv.t0 < SDUR) requestAnimationFrame(sceneLoop); else { sv.run = false; renderScene(); }
   }
+  var BLUR = window.innerWidth < 768 ? 0.5 : 1;
+  function blurOf(px) { px *= BLUR; return px < 0.3 ? 'none' : 'blur(' + px.toFixed(1) + 'px)'; }
   function pairStyle(el, op, sc, bl, m) {
     if (op <= 0.001) { if (el._vis !== false) { el.style.opacity = 0; el.style.visibility = 'hidden'; el.style.pointerEvents = 'none'; el._vis = false; } return; }
     el._vis = true; el.style.visibility = 'visible';
     el.style.opacity = op.toFixed(3);
     el.style.transform = 'scale(' + sc.toFixed(4) + ')';
-    el.style.filter = 'blur(' + bl.toFixed(1) + 'px)';
+    el.style.filter = blurOf(bl);
     var o = el.children[0], nw = el.children[1];
     o.style.opacity = (1 - m).toFixed(3);
     o.style.transform = 'translateY(calc(-50% - ' + (m * 40).toFixed(1) + 'px)) scale(' + (1 - 0.18 * m).toFixed(3) + ')';
-    o.style.filter = 'blur(' + (m * 10).toFixed(1) + 'px)';
+    o.style.filter = blurOf(m * 10);
     nw.style.opacity = m.toFixed(3);
     nw.style.transform = 'translateY(-50%) scale(' + (0.82 + 0.18 * m).toFixed(3) + ')';
-    nw.style.filter = 'blur(' + ((1 - m) * 10).toFixed(1) + 'px)';
+    nw.style.filter = blurOf((1 - m) * 10);
     el.style.pointerEvents = (m > 0.7 && op > 0.7) ? 'auto' : 'none';
   }
   function renderScene() {
@@ -264,7 +278,17 @@
     els.forEach(function (el) { io.observe(el); });
   }
   var ticking = false;
-  function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; drawScene(); drawDeck(); drawFill(); root.style.setProperty('--sy', window.pageYOffset | 0); }); }
+  // 29.11 (płynność): usunięte --sy na całej stronie (każda klatka przeliczała style wszystkiego, a efektu i tak nie było widać)
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var vh = window.innerHeight, dr = deck && cards.length ? deckTrack().getBoundingClientRect() : null, tops = readFill();
+      drawScene();
+      if (dr && dr.bottom > -vh * 0.25 && dr.top < vh * 1.25) drawDeck(dr);
+      drawFill(tops);
+    });
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
   /* ---------- 3b. przewijanie „po jednym” (Adam 28.11.2026) ----------
      W scenie zamian i w talii płyt jeden ruch kółkiem / palcem / klawiszem = zawsze jedna pełna, płynna animacja
@@ -380,6 +404,8 @@
     });
   });
   function skip(s, dir) {
+    // 29.11: „Pomiń” = przejście do następnej / poprzedniej sekcji tym samym mechanizmem co przewijanie modułów (równo na granicy)
+    if (window.WFS && window.WFS.leave(s.track, dir)) return;
     var r = s.track.getBoundingClientRect(), top = r.top + window.pageYOffset;
     var to = dir > 0 ? top + s.track.offsetHeight - window.innerHeight + Math.round(window.innerHeight * 0.35) : Math.max(0, top - Math.round(window.innerHeight * 0.55));
     html.style.overflow = '';
@@ -437,9 +463,9 @@
     e.preventDefault(); scrollDir = dir; updateSkip(); s.step(dir);
   });
 
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', function () { if (deck && cards.length) deckDims(); rows.forEach(function (r) { r._w = 0; }); onScroll(); });
   drawScene(); drawDeck(); drawFill();
-  window.addEventListener('load', drawDeck);
+  window.addEventListener('load', function () { if (deck && cards.length) { deckDims(); drawDeck(); } });
 
   /* ---------- 4. okna ---------- */
   var layer = root.querySelector('[data-layer]');

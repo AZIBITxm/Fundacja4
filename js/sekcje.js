@@ -8,7 +8,7 @@
  *  • Moduł dłuższy od ekranu (Start, Programy, rozwinięte „O nas”, telefon): w środku zwykłe przewijanie; po dojechaniu do końca
  *    następny ruch od razu przenosi dalej (29.11, Adam: bez „pustego” ruchu). Końcówka ruchu, który dojechał do krawędzi, nie przerzuca.
  *  • Po dojechaniu do końca sekcji na dole pojawia się przezroczysty przycisk z nazwą następnej sekcji (.wfs-next).
- *  • Telefon: strona jedzie za palcem i sama wyhamowuje, miękko stając na granicy modułu (bez cofania = bez podskakiwania).
+ *  • Telefon (29.11): w środku sekcji przewija sama przeglądarka; na krawędzi ruch przenosi dalej; po rozpędzie za krawędź łagodny dojazd.
  *  • Każdy moduł zaczyna się tuż pod przypiętym menu. W górę działa odwrotnie (lądujemy na końcu poprzedniego modułu).
  *  • Na komputerze moduły, które mają się mieścić na jednym ekranie, są w razie potrzeby lekko pomniejszane (zoom).
  */
@@ -135,7 +135,7 @@
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   function animTo(y, dur, done) {
-    stopSmooth(); stopGlide();
+    stopSmooth();
     var from = window.pageYOffset, d = y - from, t0 = performance.now(), me = {};
     if (anim) cancelAnimationFrame(anim.raf);
     anim = me;
@@ -267,65 +267,59 @@
     if ((dir > 0 && t >= m.end - 1) || (dir < 0 && t <= m.snap + 1)) wUsed = true;   // dojechał w tym ruchu — dalej dopiero nowym ruchem
   }, { passive: false });
 
-  /* ---------- palec: strona jedzie za palcem, po puszczeniu sama wyhamowuje i miękko staje na granicy modułu
-     (bez przewijania przeglądarki — dzięki temu nic nie „podskakuje” na granicy) ---------- */
-  var tY = 0, tX = 0, tMode = '', tDir = 0, tMod = null, tFrom = 0, tSamples = [], tDone = false, glide = 0;
-  function stopGlide() { if (glide) cancelAnimationFrame(glide); glide = 0; }
+  /* ---------- palec (29.11, płynność): w środku sekcji przewija sama przeglądarka (płynnie, jak dawniej).
+     Ruch zaczęty na krawędzi sekcji → przejazd do następnej/poprzedniej. Gdy rozpęd wyniesie za krawędź,
+     po zatrzymaniu strona łagodnie dojeżdża do najbliższej sekcji (bez gwałtownego cofania). ---------- */
+  var tY = 0, tX = 0, tMode = '', tDir = 0, tMod = null, tDone = false, touching = false;
+  function stopGlide() { if (anim && anim.settle) { cancelAnimationFrame(anim.raf); anim = null; html.classList.remove('wfs-moving'); } }
   window.addEventListener('touchstart', function (e) {
-    tMode = '';
+    tMode = ''; touching = true; clearTimeout(settleT);
     if (e.touches.length !== 1) { tMode = 'free'; return; }
-    tY = e.touches[0].clientY; tX = e.touches[0].clientX; tDir = 0; tDone = false; tSamples = [];
+    tY = e.touches[0].clientY; tX = e.touches[0].clientX; tDir = 0; tDone = false;
     if (ownScroller(e.target)) { tMode = 'free'; return; }
     stopGlide(); stopSmooth();
-    measure(); tMod = mods[curIndex()]; tFrom = window.pageYOffset;
+    measure(); tMod = mods[curIndex()];
   }, { passive: true });
   window.addEventListener('touchmove', function (e) {
-    if (tMode === 'free' || !tMod) return;
+    if (tMode === 'free' || tMode === 'native' || !tMod) return;
     if (e.defaultPrevented && !tMode) { tMode = 'free'; return; }   // np. slider, który sam obsłużył ruch
-    var cy = e.touches[0].clientY, dy = tY - cy, dx = tX - e.touches[0].clientX;
+    var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
     if (!tMode) {
       if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
       if (Math.abs(dx) > Math.abs(dy)) { tMode = 'free'; return; }
       tDir = dy > 0 ? 1 : -1;
       if (!anim && wftHandles(tDir)) { tMode = 'free'; return; }   // krok sceny Technologii
       var y0 = window.pageYOffset;
-      tMode = anim || tMod.stepper || (tDir > 0 ? y0 >= tMod.end - 2 : y0 <= tMod.snap + 2) ? 'edge' : 'scroll';
+      tMode = anim || tMod.stepper || (tDir > 0 ? y0 >= tMod.end - 2 : y0 <= tMod.snap + 2) ? 'edge' : 'native';
+      if (tMode === 'native') return;                             // przeglądarka przewija sama
     }
     e.preventDefault();
-    if (tMode === 'edge') {
-      if (!tDone && tDir * dy > 28) {
-        tDone = true;
-        if (anim) queued = tDir; else edge(tDir);
-      }
-      return;
+    if (!tDone && tDir * dy > 28) {
+      tDone = true;
+      if (anim) queued = tDir; else edge(tDir);
     }
-    if (anim) return;
-    var y = Math.max(tMod.snap, Math.min(tMod.end, tFrom + dy));
-    window.scrollTo(0, y);
-    var now = performance.now();
-    tSamples.push([now, y]);
-    while (tSamples.length > 2 && now - tSamples[0][0] > 100) tSamples.shift();
   }, { passive: false });
-  window.addEventListener('touchend', function () {
-    var mode = tMode; tMode = '';
-    if (mode !== 'scroll' || anim) return;
-    // prędkość z ostatnich ~100 ms → wyhamowanie jak w telefonie, zakończone miękko na granicy modułu
-    var s = tSamples, v = 0;
-    if (s.length > 1) { var a = s[0], b = s[s.length - 1]; if (b[0] - a[0] > 8 && performance.now() - b[0] < 80) v = (b[1] - a[1]) / (b[0] - a[0]); }
-    if (Math.abs(v) < 0.15) return;
-    var from = window.pageYOffset, dist = v * 330;
-    var target = Math.max(tMod.snap, Math.min(tMod.end, from + dist));
-    if (Math.abs(target - from) < 2) return;
-    var part = Math.abs(target - from) / Math.abs(dist);
-    var dur = Math.max(260, (400 + 1000 * Math.min(1, Math.abs(v) / 2.5)) * Math.sqrt(part));
-    var t0 = performance.now(), d = target - from;
-    (function step(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      window.scrollTo(0, Math.round(from + d * easeOut(p)));
-      glide = p < 1 ? requestAnimationFrame(step) : 0;
-    })(t0);
-  }, { passive: true });
-  window.addEventListener('touchcancel', function () { tMode = ''; }, { passive: true });
+  window.addEventListener('touchend', function () { touching = false; tMode = ''; scheduleSettle(); }, { passive: true });
+  window.addEventListener('touchcancel', function () { touching = false; tMode = ''; scheduleSettle(); }, { passive: true });
+
+  // dojazd po zatrzymaniu: pozycja między końcem sekcji a początkiem następnej → do bliższej z nich
+  var settleT = 0;
+  function scheduleSettle() { clearTimeout(settleT); settleT = setTimeout(settle, 160); }
+  window.addEventListener('scroll', function () { if (!anim && !sRaf && !touching) scheduleSettle(); }, { passive: true });
+  function settle() {
+    if (anim || sRaf || touching || html.classList.contains('wft-lock')) return;
+    measure();
+    var y = window.pageYOffset, i = curIndex(y), m = mods[i], next = mods[i + 1];
+    if (!next || m.stepper || y <= m.end + 2) return;
+    var gap = next.snap - m.end;
+    if (gap <= 4) return;
+    if (y - m.end > gap / 2) go(i + 1, 1);
+    else {
+      html.classList.add('wfs-moving');
+      animTo(m.end, 380, function () { html.classList.remove('wfs-moving'); updNext(); });
+      if (anim) anim.settle = true;
+    }
+  }
 
   /* ---------- klawiatura ---------- */
   window.addEventListener('keydown', function (e) {
@@ -382,6 +376,18 @@
     };
     window.addEventListener('load', function () { fix(); setTimeout(fix, 400); setTimeout(fix, 1200); });
   }
+
+  // dla js/technologia.js: „Pomiń” w scenie/talii → równo na następną (poprzednią) sekcję
+  window.WFS = {
+    leave: function (el, dir) {
+      measure();
+      for (var i = 0; i < mods.length; i++) if (mods[i].el === el) {
+        if (i + dir < 0 || i + dir >= mods.length) return false;
+        stopSmooth(); stopGlide(); go(i + dir, dir); return true;
+      }
+      return false;
+    }
+  };
 
   makeNext();
   if (TECH) html.classList.add('wfs-dark');

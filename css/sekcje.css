@@ -98,3 +98,8 @@ html.wfs-moving .wfs-next { transition-duration: .15s; }
   .wfs-next.is-on { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .wfs-next, .wfs-next__arr { transition: none; animation: none; } }
+/* 29.11 (płynność): na telefonie przycisk bez rozmycia tła (rozmycie nad przewijaną treścią jest kosztowne) */
+@media (max-width: 767px) {
+  .wfs-next { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(238, 243, 255, .92); }
+  html.wfs-dark .wfs-next { background: rgba(10, 14, 40, .88); }
+}
