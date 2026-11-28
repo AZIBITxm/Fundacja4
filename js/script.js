@@ -927,6 +927,9 @@ $(function() {
 				if ( !responsiveNavbar[ values[ i ] ] ) {
 					responsiveNavbar[ values[ i ] ] = {};
 				}
+				// 2026-11-28 (Adam): menu przewija tak, by nagłówek sekcji stał tuż pod przypiętym menu (77 px komputer, 56 px telefon),
+				// a podświetlenie pozycji menu zgadza się z modułem pokazanym przez js/sekcje.js
+				responsiveNavbar[ values[ i ] ].anchorNavOffset = values[ i ] >= 992 ? -78 : -57;
 				if ( plugins.rdNavbar.attr( 'data' + aliaces[ i ] + 'layout' ) ) {
 					responsiveNavbar[ values[ i ] ].layout = plugins.rdNavbar.attr( 'data' + aliaces[ i ] + 'layout' );
 				}

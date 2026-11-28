@@ -1,0 +1,77 @@
+/* Strona główna: moduły na cały ekran + przewijanie moduł po module (Adam 28.11.2026). Logika: js/sekcje.js
+   --wfs-h = wysokość okna minus przypięte menu, --wfs-join = wysokość banera „Jesteś psychologiem?” (ustawia JS). */
+
+html.wfs-on { scroll-behavior: auto !important; }
+
+/* każdy moduł wypełnia co najmniej cały ekran pod menu, treść na środku */
+html.wfs-on #services,
+html.wfs-on #poznaj-sec,
+html.wfs-on #programy,
+html.wfs-on #team {
+  min-height: var(--wfs-h, calc(100vh - 77px));
+  display: flex; flex-direction: column; justify-content: center;
+}
+html.wfs-on #services > .container,
+html.wfs-on #poznaj-sec > .container,
+html.wfs-on #programy > .container,
+html.wfs-on #team > .container-fluid { width: 100%; }
+/* baner psychologów + „O nas” = jeden moduł */
+html.wfs-on #about { min-height: calc(var(--wfs-h, calc(100vh - 77px)) - var(--wfs-join, 228px)); display: flex; flex-direction: column; }
+html.wfs-on #about > .parallax-container { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+
+/* „Poznaj siebie” — teraz osobna sekcja (dawniej wewnątrz #services) */
+.wfs-poznaj { padding: 30px 0; background: #fff; }
+.wfs-poznaj .wfq-promo { margin-top: 0; }
+
+/* ---------- komputer: ciaśniej, żeby moduły mieściły się na jednym ekranie ---------- */
+@media (min-width: 992px) {
+  /* Konsultacje */
+  #services.section-first { padding-top: 22px; padding-bottom: 22px; }
+  #services .wf-help-head .title-classic-text { margin-top: 8px; }
+  #services .wf-help-head { max-width: 960px; }
+  #services .wf-help-lead { margin-top: 10px; }
+  #services .wf-help-row { padding-top: 34px; margin-top: 0 !important; margin-bottom: 0; }
+  #services .wf-help-cal { padding: 20px 26px; }
+  #services .wf-help-cal .wfb-mini-day { height: 31px; }
+  #services .wf-help-cal .wfb-mini-btn.button { margin-bottom: 14px; }
+
+  /* Nasze programy: kafelki szersze i bardziej płaskie */
+  .wfp3 { padding: 26px 0 40px; }
+  .wfp3__lead { margin-top: 10px; }
+  .wfp3__stage { margin-top: 14px; }
+  .wfp3__flow { --cw: 470px; --shift: 70%; height: calc(var(--cw) * 0.5 + 132px); }
+  .wfp3__img { aspect-ratio: 2 / 1; }
+  .wfp3__text { padding: 12px 16px 14px; }
+  .wfp3__arrow { top: calc(14px + var(--cw, 470px) * .25); }
+  .wfp3__dots { margin: 4px 0 26px; }
+
+  /* O nas (pod banerem psychologów) */
+  #about .parallax-content.section-xl { padding-top: 48px; padding-bottom: 48px; }
+
+  /* Zarząd */
+  #team { padding-top: 24px; padding-bottom: 24px; }
+}
+
+/* niskie okna laptopa */
+@media (min-width: 992px) and (max-height: 760px) {
+  #services .wf-help-row { padding-top: 22px; }
+  #services .wf-help-cal .wfb-mini-day { height: 28px; }
+  .wfp3__flow { --cw: 430px; }
+  #about .parallax-content.section-xl { padding-top: 28px; padding-bottom: 28px; }
+}
+
+/* ---------- podpowiedź na granicy modułu ---------- */
+.wfs-hint {
+  position: fixed; left: 50%; bottom: 26px; z-index: 1050;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 9px 20px 10px; border-radius: 999px;
+  background: rgba(31, 42, 68, .88); color: #fff; box-shadow: 0 10px 30px rgba(31, 42, 68, .25);
+  font: 500 12px/1.3 "Poppins", system-ui, sans-serif; text-align: center; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 14px); transition: opacity .3s ease, transform .3s ease;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.wfs-hint span { opacity: .7; font-size: 11px; letter-spacing: .04em; }
+.wfs-hint b { font-weight: 600; font-size: 14px; }
+.wfs-hint--up { bottom: auto; transform: translate(-50%, -14px); }
+.wfs-hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .wfs-hint { transition: none; } }

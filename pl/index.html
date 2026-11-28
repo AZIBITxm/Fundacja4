@@ -112,6 +112,8 @@
   <!-- Tryb „strona w przebudowie” (zlecenie 6A) — przełącznik WF_PRZEBUDOWA w js/przebudowa.js -->
   <link rel="stylesheet" href="../css/przebudowa.css?v=20261127a">
   <link rel="stylesheet" href="../css/wplaty.css?v=20261127c">
+  <!-- Moduły na cały ekran + przewijanie moduł po module (Adam 28.11.2026) -->
+  <link rel="stylesheet" href="../css/sekcje.css?v=20261128b">
   <script src="../js/przebudowa.js?v=20261127a"></script>
     
     <!-- Zgoda na cookies (zlecenie 6B): własny baner, skrypty statystyk i media zewnętrzne blokowane do zgody -->
@@ -255,7 +257,7 @@
                         <li class="rd-nav-item active"><a class="rd-nav-link" href="#home">Home</a></li>
                         <li class="rd-nav-item"><a class="rd-nav-link" href="#services">Konsultacje</a></li>
                         <li class="rd-nav-item wf-only-rebuild"><a class="rd-nav-link" href="#programy">Programy</a></li>
-                        <li class="rd-nav-item"><a class="rd-nav-link" href="#about">O Nas</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="#join">O Nas</a><!-- 28.11: #join = moduł „Dołącz + O nas” (js/sekcje.js) --></li>
                         <li class="rd-nav-item"><a class="rd-nav-link" href="#experience">Współpraca</a></li>
                         <li class="rd-nav-item has-dropdown">
                           <a class="rd-nav-link" href="#projects">Projekty</a>
@@ -542,6 +544,11 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+      <!-- 2026-11-28 (Adam): „Poznaj siebie” wydzielone z #services w osobny moduł (przeskakiwanie sekcji, js/sekcje.js) -->
+      <section class="section wfs-poznaj" id="poznaj-sec">
+        <div class="container">
           <!-- „Poznaj siebie” — ankiety samooceny (2026-11-23, prośba Adama: zamiast wezwania „Zapytaj konsultanta AI”; konsultant zostaje jako pływające kółeczko). Style: css/ankieta-promo.css -->
           <div class="wfq-promo wow fadeInUp" id="poznaj-siebie">
             <div class="wfq-promo__grid">
@@ -624,6 +631,136 @@
             <h2 class="wfj-banner__title wow fadeInUp" id="wfj-title">Jesteś psychologiem?<span>Dołącz do zespołu WorldFoundation</span></h2>
             <a class="wfj-banner__cta wow fadeInUp" data-wow-delay=".15s" href="dolacz.html">Dowiedz się więcej <span class="wfj-arrow" aria-hidden="true">→</span></a>
             <img class="wfj-banner__photo wow fadeInRight" data-wow-delay=".25s" src="../images/banery/psycholog-480.webp" width="480" height="480" loading="lazy" decoding="async" alt="Psycholog">
+          </div>
+        </div>
+      </section>
+      <!-- O nas (2026-11-26; 28.11 przeniesione pod baner „Jesteś psychologiem?” — wspólny moduł przewijania); nowy tekst od Adama 26.11.2026 -->
+      <section class="section section-fluid bg-default" id="about">
+        <div class="parallax-container about-light">
+          <div class="about-map" aria-hidden="true"></div>
+          <div id="about-frosted-bg"></div>
+          <div class="parallax-content section-xl">
+            <div class="container">
+              <div class="row row-30 justify-content-end text-right">
+                <div class="col-sm-7" id="about-text-col">
+                  <h3 class="wow fadeInLeft">O Nas</h3>
+                  <div id="about-main-text">
+<b></b><br>
+WorldFoundation to fundacja powołana 1 września 2022 roku z inicjatywy Adama Zandersa oraz Anny Zychowicz, psycholog z wieloletnim doświadczeniem zawodowym i praktyką w Luksemburgu. Oficjalny wpis do Krajowego Rejestru Sądowego fundacja uzyskała 26 kwietnia 2023 roku.
+                  </div>
+                  <div id="about-extra-text">
+<div class="about-extra-inner">
+  <div class="about-sec">
+    <p class="about-par fw-300">Fundacja od początku rozwija swoją działalność w oparciu o zaangażowanie społeczne i pracę osób, które ją tworzą. Dotychczasowe osiągnięcia zawdzięczamy przede wszystkim ich zaangażowaniu, ponieważ wszystkie dotychczasowe działania realizowaliśmy bez zewnętrznego finansowania.</p>
+    <p class="about-par fw-300">Naszą działalność koncentrujemy na wspieraniu rodzin poprzez edukację i wzmacnianie kompetencji dorosłych w obszarze wychowania, relacji rodzinnych oraz zdrowia psychicznego dzieci i młodzieży.</p>
+    <p class="about-par fw-300">Tworzymy programy, które pomagają rodzicom i opiekunom lepiej rozumieć potrzeby młodego pokolenia i świadomie reagować na pojawiające się trudności, tak aby mogli tworzyć środowisko sprzyjające prawidłowemu rozwojowi dzieci. Nasze działania opieramy na aktualnej wiedzy specjalistycznej i wynikach badań naukowych.</p>
+  </div>
+  <div class="about-sec">
+    <h4 class="about-subtitle">Historia i działalność</h4>
+    <p class="about-par fw-300">Pierwsze lata poświęciliśmy na opracowanie koncepcji programów pomocowych, budowę zaplecza organizacyjnego i rozwój współpracy ze specjalistami.</p>
+    <p class="about-par fw-300">W 2024 roku uruchomiliśmy bezpłatne konsultacje telefoniczne oraz wsparcie dla rodziców znajdujących się w trudnej sytuacji rodzinnej. Pomoc obejmowała również Polaków mieszkających za granicą.</p>
+    <p class="about-par fw-300">W 2025 roku opracowaliśmy program „Nie jesteś sam” oraz projekt SPOT, który stał się podstawą programu edukacyjnego dotyczącego wpływu technologii na relacje rodzinne i zdrowie psychiczne dzieci.</p>
+    <p class="about-par fw-300">Równolegle Prezes Fundacji angażował się w działania na rzecz rodziców dotkniętych alienacją rodzicielską. W ramach tej aktywności uczestniczył w posiedzeniu Parlamentarnego Zespołu ds. Ochrony Dzieci w Procesie Rozstania Rodziców, poświęconym zmianom w prawie alimentacyjnym.</p>
+    <p class="about-par fw-300">Rok 2026 przyniósł nowy etap w działalności Fundacji. W związku z powrotem Anny Zychowicz do Polski skoncentrowaliśmy nasze działania na krajowym rynku, przygotowując wdrożenie programów edukacyjnych i pomocowych w szkołach oraz społecznościach lokalnych.</p>
+    <p class="about-par fw-300">W ich realizacji współpracujemy z Poradnią Psychologiczno-Pedagogiczną „Sowa” w Lęborku.</p>
+  </div>
+  <div class="about-sec">
+    <h4 class="about-subtitle">Nasze programy</h4>
+    <div class="about-prog">
+      <a class="about-prog-title" href="program-dla-rodzicow.html">Technoferencja w rodzinie a zdrowie psychiczne dziecka<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
+      <p class="about-par fw-300">Program edukacyjny skierowany do rodziców uczniów szkół podstawowych. Dotyczy wpływu technologii na rozwój dzieci, relacje rodzinne, samodzielność i kondycję psychiczną. Pokazuje, jak świadomie korzystać z technologii, budować bliskość i wspierać rozwój dziecka. Program oferujemy bezpłatnie szkołom w formie spotkań z rodzicami.</p>
+    </div>
+    <div class="about-prog">
+      <a class="about-prog-title" href="program-rodzic-nie-jestes-sam.html">Nie jesteś sam<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
+      <p class="about-par fw-300">Program wsparcia rodziców samotnie wychowujących dzieci, osób po rozstaniach i rozwodach oraz rodzin dotkniętych problemem alienacji rodzicielskiej. Obejmuje konsultacje psychologiczne i wsparcie informacyjno-prawne. W kolejnych etapach planujemy rozwój grup wsparcia i materiałów edukacyjnych.</p>
+    </div>
+    <div class="about-prog">
+      <a class="about-prog-title" href="technologia-dla-zdrowia.html">Technologia dla zdrowia<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
+      <p class="about-par fw-300">Inicjatywa edukacyjna promująca wykorzystanie technologii w sposób wspierający zdrowie fizyczne i psychiczne dzieci oraz młodzieży.</p>
+    </div>
+  </div>
+  <div class="about-sec">
+    <h4 class="about-subtitle">Zespół i współpraca</h4>
+    <p class="about-par fw-300">Fundacja powstała z inicjatywy Adama Zandersa, którego osobiste doświadczenia związane z dziesięcioletnią walką o opiekę nad córką oraz samotnym rodzicielstwem stały się impulsem do jej utworzenia.</p>
+    <p class="about-par fw-300">Dostrzegając, jak trudna i często samotna potrafi być droga rodziców mierzących się z problemami rodzinnymi, rozstaniem czy alienacją rodzicielską, postanowił stworzyć miejsce, w którym otrzymają oni wsparcie i poczucie, że nie muszą radzić sobie ze wszystkim sami.</p>
+    <p class="about-par fw-300">U podstaw tej inicjatywy leży przekonanie, że rodzicielstwo, szczególnie w trudnych okolicznościach, wymaga nie tylko zaangażowania, ale również wiedzy i dostępu do odpowiedniego wsparcia. Chcemy pomagać rodzicom lepiej rozumieć potrzeby dorastających dzieci, świadomie towarzyszyć im w rozwoju i odnajdywać się w nowych wyzwaniach, jakie przynosi życie rodzinne.</p>
+    <p class="about-par fw-300">W skład zespołu Fundacji wchodzi Anna Zychowicz, współzałożycielka i członkini zarządu, psycholog z wieloletnim doświadczeniem zawodowym zdobytym m.in. w Luksemburgu. Fundacja współpracuje również z Kancelarią Prawną Krzysztofa Obolewskiego, zapewniającą obsługę prawną pro bono, Poradnią Psychologiczno-Pedagogiczną SOWA oraz wolontariuszami.</p>
+    <p class="about-par fw-300">Poszukujemy psychologów, terapeutów, pedagogów i innych specjalistów, którzy chcieliby zaangażować się w nasze działania. Wierzymy, że dzięki współpracy osób o różnych kompetencjach możemy docierać do większej liczby rodzin i skuteczniej odpowiadać na ich potrzeby.</p>
+    <p class="about-par fw-300">Zapraszamy do <a class="about-link" href="dolacz.html">współtworzenia inicjatyw</a>, których celem jest realna pomoc dzieciom i ich rodzicom.</p>
+  </div>
+  <div class="about-sec">
+    <h4 class="about-subtitle">Wspieraj nasze działania</h4>
+    <p class="about-par fw-300">Przed Fundacją stoi dziś kolejny etap rozwoju. Nasze programy odpowiadają na rosnące potrzeby związane z wyzwaniami, przed którymi stają współczesne dzieci i ich rodziny.</p>
+    <p class="about-par fw-300">Chcemy rozwijać ich realizację w szkołach i społecznościach lokalnych, docierać do kolejnych rodzin oraz rozszerzać dostępne formy pomocy. Aby przełożyć te plany na konkretne działania i zapewnić im odpowiedni zasięg, potrzebujemy wsparcia finansowego.</p>
+    <p class="about-par fw-300">Dlatego zapraszamy do współpracy osoby prywatne, firmy i instytucje, którym bliskie są sprawy rodziny, dobro dzieci i zdrowie psychiczne młodego pokolenia. Każde wsparcie finansowe pozwala nam rozwijać działalność i docierać z pomocą tam, gdzie jest ona potrzebna.</p>
+    <p class="about-par fw-300">Wierzymy, że zmiana zaczyna się od ludzi, którzy nie pozostają obojętni. Jeśli dostrzegasz wartość w tym, co robimy, pomóż nam rozwijać tę inicjatywę.</p>
+    <p class="about-par fw-300">Razem możemy dotrzeć do rodzin, które potrzebują wsparcia, i sprawić, że więcej dzieci będzie dorastać w środowisku sprzyjającym ich zdrowemu rozwojowi.</p>
+  </div>
+</div>
+                  </div>
+                  <div class="group-sm group-middle group justify-content-end">
+                    <a class="button button-default-outline button-ujarak" href="#" id="about-learn-more-btn">Pokaż więcej</a>
+                  </div>
+                  <script>
+                    (function(){
+                      var btn = document.getElementById('about-learn-more-btn');
+                      var extra = document.getElementById('about-extra-text');
+                      var col = document.getElementById('about-text-col');
+                      var frosted = document.getElementById('about-frosted-bg');
+                      var expanded = false;
+                      btn.addEventListener('click', function(e){
+                        e.preventDefault();
+                        expanded = !expanded;
+                        if(expanded){
+                          extra.style.maxHeight = extra.scrollHeight + 80 + 'px';
+                          extra.style.paddingTop = '12px';
+                          btn.textContent = 'Pokaż mniej';
+                          document.getElementById('about').classList.add('about-open');
+                          // Rozszerz pole tekstowe na desktopie
+                          if(window.innerWidth >= 992 && col){
+                            col.classList.remove('col-sm-7');
+                            col.classList.add('col-12','col-lg-11');
+                            col.style.float = 'none';
+                            col.style.marginLeft = 'auto';
+                            col.style.marginRight = 'auto';
+                          }
+                          // Pokaż przyciemnione szkło na całej sekcji
+                          if(frosted){
+                            frosted.style.opacity = '1';
+                          }
+                        }else{
+                          // 2026-11-26 (Adam): przy zwijaniu ekran podąża za przyciskiem – co klatkę animacji
+                          // przewijamy stronę tak, by przycisk został w tym samym miejscu ekranu.
+                          var startTop = btn.getBoundingClientRect().top;
+                          var until = performance.now() + 1400; // animacja max-height trwa 1,2 s
+                          (function follow(){
+                            var d = btn.getBoundingClientRect().top - startTop;
+                            if (Math.abs(d) > 0.5) window.scrollTo({ top: window.pageYOffset + d, behavior: 'instant' });
+                            if (performance.now() < until) requestAnimationFrame(follow);
+                          })();
+                          extra.style.maxHeight = '0';
+                          extra.style.paddingTop = '0';
+                          btn.textContent = 'Pokaż więcej';
+                          document.getElementById('about').classList.remove('about-open');
+                          // Przywróć pierwotną szerokość na desktopie
+                          if(window.innerWidth >= 992 && col){
+                            col.classList.remove('col-12','col-lg-11');
+                            col.classList.add('col-sm-7');
+                            col.style.float = '';
+                            col.style.marginLeft = '';
+                            col.style.marginRight = '';
+                          }
+                          // Ukryj przyciemnione szkło
+                          if(frosted){
+                            frosted.style.opacity = '0';
+                          }
+                        }
+                      });
+                    })();
+                  </script>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1149,136 +1286,7 @@ Bo inwestycja w zdrowie psychiczne to inwestycja w siłę – Twoją i całego z
         </div>
       </section>
 
-      <!-- O nas (2026-11-26): przeniesione pod Zarząd; nowy tekst od Adama 26.11.2026 -->
-      <section class="section section-fluid bg-default" id="about">
-        <div class="parallax-container about-light">
-          <div class="about-map" aria-hidden="true"></div>
-          <div id="about-frosted-bg"></div>
-          <div class="parallax-content section-xl">
-            <div class="container">
-              <div class="row row-30 justify-content-end text-right">
-                <div class="col-sm-7" id="about-text-col">
-                  <h3 class="wow fadeInLeft">O Nas</h3>
-                  <div id="about-main-text">
-<b></b><br>
-WorldFoundation to fundacja powołana 1 września 2022 roku z inicjatywy Adama Zandersa oraz Anny Zychowicz, psycholog z wieloletnim doświadczeniem zawodowym i praktyką w Luksemburgu. Oficjalny wpis do Krajowego Rejestru Sądowego fundacja uzyskała 26 kwietnia 2023 roku.
-                  </div>
-                  <div id="about-extra-text">
-<div class="about-extra-inner">
-  <div class="about-sec">
-    <p class="about-par fw-300">Fundacja od początku rozwija swoją działalność w oparciu o zaangażowanie społeczne i pracę osób, które ją tworzą. Dotychczasowe osiągnięcia zawdzięczamy przede wszystkim ich zaangażowaniu, ponieważ wszystkie dotychczasowe działania realizowaliśmy bez zewnętrznego finansowania.</p>
-    <p class="about-par fw-300">Naszą działalność koncentrujemy na wspieraniu rodzin poprzez edukację i wzmacnianie kompetencji dorosłych w obszarze wychowania, relacji rodzinnych oraz zdrowia psychicznego dzieci i młodzieży.</p>
-    <p class="about-par fw-300">Tworzymy programy, które pomagają rodzicom i opiekunom lepiej rozumieć potrzeby młodego pokolenia i świadomie reagować na pojawiające się trudności, tak aby mogli tworzyć środowisko sprzyjające prawidłowemu rozwojowi dzieci. Nasze działania opieramy na aktualnej wiedzy specjalistycznej i wynikach badań naukowych.</p>
-  </div>
-  <div class="about-sec">
-    <h4 class="about-subtitle">Historia i działalność</h4>
-    <p class="about-par fw-300">Pierwsze lata poświęciliśmy na opracowanie koncepcji programów pomocowych, budowę zaplecza organizacyjnego i rozwój współpracy ze specjalistami.</p>
-    <p class="about-par fw-300">W 2024 roku uruchomiliśmy bezpłatne konsultacje telefoniczne oraz wsparcie dla rodziców znajdujących się w trudnej sytuacji rodzinnej. Pomoc obejmowała również Polaków mieszkających za granicą.</p>
-    <p class="about-par fw-300">W 2025 roku opracowaliśmy program „Nie jesteś sam” oraz projekt SPOT, który stał się podstawą programu edukacyjnego dotyczącego wpływu technologii na relacje rodzinne i zdrowie psychiczne dzieci.</p>
-    <p class="about-par fw-300">Równolegle Prezes Fundacji angażował się w działania na rzecz rodziców dotkniętych alienacją rodzicielską. W ramach tej aktywności uczestniczył w posiedzeniu Parlamentarnego Zespołu ds. Ochrony Dzieci w Procesie Rozstania Rodziców, poświęconym zmianom w prawie alimentacyjnym.</p>
-    <p class="about-par fw-300">Rok 2026 przyniósł nowy etap w działalności Fundacji. W związku z powrotem Anny Zychowicz do Polski skoncentrowaliśmy nasze działania na krajowym rynku, przygotowując wdrożenie programów edukacyjnych i pomocowych w szkołach oraz społecznościach lokalnych.</p>
-    <p class="about-par fw-300">W ich realizacji współpracujemy z Poradnią Psychologiczno-Pedagogiczną „Sowa” w Lęborku.</p>
-  </div>
-  <div class="about-sec">
-    <h4 class="about-subtitle">Nasze programy</h4>
-    <div class="about-prog">
-      <a class="about-prog-title" href="program-dla-rodzicow.html">Technoferencja w rodzinie a zdrowie psychiczne dziecka<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
-      <p class="about-par fw-300">Program edukacyjny skierowany do rodziców uczniów szkół podstawowych. Dotyczy wpływu technologii na rozwój dzieci, relacje rodzinne, samodzielność i kondycję psychiczną. Pokazuje, jak świadomie korzystać z technologii, budować bliskość i wspierać rozwój dziecka. Program oferujemy bezpłatnie szkołom w formie spotkań z rodzicami.</p>
-    </div>
-    <div class="about-prog">
-      <a class="about-prog-title" href="program-rodzic-nie-jestes-sam.html">Nie jesteś sam<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
-      <p class="about-par fw-300">Program wsparcia rodziców samotnie wychowujących dzieci, osób po rozstaniach i rozwodach oraz rodzin dotkniętych problemem alienacji rodzicielskiej. Obejmuje konsultacje psychologiczne i wsparcie informacyjno-prawne. W kolejnych etapach planujemy rozwój grup wsparcia i materiałów edukacyjnych.</p>
-    </div>
-    <div class="about-prog">
-      <a class="about-prog-title" href="technologia-dla-zdrowia.html">Technologia dla zdrowia<span class="about-prog-more">Więcej o programie&nbsp;›</span></a>
-      <p class="about-par fw-300">Inicjatywa edukacyjna promująca wykorzystanie technologii w sposób wspierający zdrowie fizyczne i psychiczne dzieci oraz młodzieży.</p>
-    </div>
-  </div>
-  <div class="about-sec">
-    <h4 class="about-subtitle">Zespół i współpraca</h4>
-    <p class="about-par fw-300">Fundacja powstała z inicjatywy Adama Zandersa, którego osobiste doświadczenia związane z dziesięcioletnią walką o opiekę nad córką oraz samotnym rodzicielstwem stały się impulsem do jej utworzenia.</p>
-    <p class="about-par fw-300">Dostrzegając, jak trudna i często samotna potrafi być droga rodziców mierzących się z problemami rodzinnymi, rozstaniem czy alienacją rodzicielską, postanowił stworzyć miejsce, w którym otrzymają oni wsparcie i poczucie, że nie muszą radzić sobie ze wszystkim sami.</p>
-    <p class="about-par fw-300">U podstaw tej inicjatywy leży przekonanie, że rodzicielstwo, szczególnie w trudnych okolicznościach, wymaga nie tylko zaangażowania, ale również wiedzy i dostępu do odpowiedniego wsparcia. Chcemy pomagać rodzicom lepiej rozumieć potrzeby dorastających dzieci, świadomie towarzyszyć im w rozwoju i odnajdywać się w nowych wyzwaniach, jakie przynosi życie rodzinne.</p>
-    <p class="about-par fw-300">W skład zespołu Fundacji wchodzi Anna Zychowicz, współzałożycielka i członkini zarządu, psycholog z wieloletnim doświadczeniem zawodowym zdobytym m.in. w Luksemburgu. Fundacja współpracuje również z Kancelarią Prawną Krzysztofa Obolewskiego, zapewniającą obsługę prawną pro bono, Poradnią Psychologiczno-Pedagogiczną SOWA oraz wolontariuszami.</p>
-    <p class="about-par fw-300">Poszukujemy psychologów, terapeutów, pedagogów i innych specjalistów, którzy chcieliby zaangażować się w nasze działania. Wierzymy, że dzięki współpracy osób o różnych kompetencjach możemy docierać do większej liczby rodzin i skuteczniej odpowiadać na ich potrzeby.</p>
-    <p class="about-par fw-300">Zapraszamy do <a class="about-link" href="dolacz.html">współtworzenia inicjatyw</a>, których celem jest realna pomoc dzieciom i ich rodzicom.</p>
-  </div>
-  <div class="about-sec">
-    <h4 class="about-subtitle">Wspieraj nasze działania</h4>
-    <p class="about-par fw-300">Przed Fundacją stoi dziś kolejny etap rozwoju. Nasze programy odpowiadają na rosnące potrzeby związane z wyzwaniami, przed którymi stają współczesne dzieci i ich rodziny.</p>
-    <p class="about-par fw-300">Chcemy rozwijać ich realizację w szkołach i społecznościach lokalnych, docierać do kolejnych rodzin oraz rozszerzać dostępne formy pomocy. Aby przełożyć te plany na konkretne działania i zapewnić im odpowiedni zasięg, potrzebujemy wsparcia finansowego.</p>
-    <p class="about-par fw-300">Dlatego zapraszamy do współpracy osoby prywatne, firmy i instytucje, którym bliskie są sprawy rodziny, dobro dzieci i zdrowie psychiczne młodego pokolenia. Każde wsparcie finansowe pozwala nam rozwijać działalność i docierać z pomocą tam, gdzie jest ona potrzebna.</p>
-    <p class="about-par fw-300">Wierzymy, że zmiana zaczyna się od ludzi, którzy nie pozostają obojętni. Jeśli dostrzegasz wartość w tym, co robimy, pomóż nam rozwijać tę inicjatywę.</p>
-    <p class="about-par fw-300">Razem możemy dotrzeć do rodzin, które potrzebują wsparcia, i sprawić, że więcej dzieci będzie dorastać w środowisku sprzyjającym ich zdrowemu rozwojowi.</p>
-  </div>
-</div>
-                  </div>
-                  <div class="group-sm group-middle group justify-content-end">
-                    <a class="button button-default-outline button-ujarak" href="#" id="about-learn-more-btn">Pokaż więcej</a>
-                  </div>
-                  <script>
-                    (function(){
-                      var btn = document.getElementById('about-learn-more-btn');
-                      var extra = document.getElementById('about-extra-text');
-                      var col = document.getElementById('about-text-col');
-                      var frosted = document.getElementById('about-frosted-bg');
-                      var expanded = false;
-                      btn.addEventListener('click', function(e){
-                        e.preventDefault();
-                        expanded = !expanded;
-                        if(expanded){
-                          extra.style.maxHeight = extra.scrollHeight + 80 + 'px';
-                          extra.style.paddingTop = '12px';
-                          btn.textContent = 'Pokaż mniej';
-                          document.getElementById('about').classList.add('about-open');
-                          // Rozszerz pole tekstowe na desktopie
-                          if(window.innerWidth >= 992 && col){
-                            col.classList.remove('col-sm-7');
-                            col.classList.add('col-12','col-lg-11');
-                            col.style.float = 'none';
-                            col.style.marginLeft = 'auto';
-                            col.style.marginRight = 'auto';
-                          }
-                          // Pokaż przyciemnione szkło na całej sekcji
-                          if(frosted){
-                            frosted.style.opacity = '1';
-                          }
-                        }else{
-                          // 2026-11-26 (Adam): przy zwijaniu ekran podąża za przyciskiem – co klatkę animacji
-                          // przewijamy stronę tak, by przycisk został w tym samym miejscu ekranu.
-                          var startTop = btn.getBoundingClientRect().top;
-                          var until = performance.now() + 1400; // animacja max-height trwa 1,2 s
-                          (function follow(){
-                            var d = btn.getBoundingClientRect().top - startTop;
-                            if (Math.abs(d) > 0.5) window.scrollTo({ top: window.pageYOffset + d, behavior: 'instant' });
-                            if (performance.now() < until) requestAnimationFrame(follow);
-                          })();
-                          extra.style.maxHeight = '0';
-                          extra.style.paddingTop = '0';
-                          btn.textContent = 'Pokaż więcej';
-                          document.getElementById('about').classList.remove('about-open');
-                          // Przywróć pierwotną szerokość na desktopie
-                          if(window.innerWidth >= 992 && col){
-                            col.classList.remove('col-12','col-lg-11');
-                            col.classList.add('col-sm-7');
-                            col.style.float = '';
-                            col.style.marginLeft = '';
-                            col.style.marginRight = '';
-                          }
-                          // Ukryj przyciemnione szkło
-                          if(frosted){
-                            frosted.style.opacity = '0';
-                          }
-                        }
-                      });
-                    })();
-                  </script>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+
 
 
 
@@ -1565,7 +1573,8 @@ WorldFoundation to fundacja powołana 1 września 2022 roku z inicjatywy Adama Z
       }
     </style>
     <script src="../js/core.min.js"></script>
-    <script src="../js/script.js?v=20261126a"></script>
+    <script src="../js/script.js?v=20261128a"></script>
+    <script src="../js/sekcje.js?v=20261128b"></script>
   <!-- coded by Himic-->
     <!-- Sticky narrow banner at the bottom of the screen -->
     <div id="sticky-narrow-banner">
