@@ -1,6 +1,7 @@
 /* Przewijanie strony głównej moduł po module (Adam 28.11.2026). Style: css/sekcje.css
  *
- * Moduły (w kolejności): Start (slider + pasek wpłat) → Konsultacje → Poznaj siebie → Nasze programy →
+ * Strona główna i (29.11) „Technologia dla zdrowia” — konfiguracja CFG niżej.
+ * Moduły strony głównej (w kolejności): Start (slider + pasek wpłat) → Konsultacje → Poznaj siebie → Nasze programy →
  * Jesteś psychologiem? + O nas → [w pełnej wersji: #experience, #projects, #pricing] → Zarząd → [#contact-info, #contacts] → stopka.
  *
  *  • Moduł mieszczący się na ekranie: jeden ruch kółkiem / jedno przesunięcie palcem = przejazd do następnego (poprzedniego) modułu.
@@ -14,11 +15,34 @@
 (function () {
   'use strict';
   var html = document.documentElement;
-  var STARTS = ['#services', '#poznaj-sec', '#programy', '#join', '#experience', '#projects', '#pricing', '#team', '#contact-info', '#contacts', '#footer-placeholder'];
-  var NAMES = { services: 'Konsultacje', 'poznaj-sec': 'Poznaj siebie', programy: 'Nasze programy', join: 'Dołącz do nas · O nas',
-    experience: 'Doświadczenie', projects: 'Projekty', pricing: 'Wsparcie', team: 'Zarząd', 'contact-info': 'Kontakt', contacts: 'Formularz', 'footer-placeholder': 'Kontakt' };
-  // część modułu, która ma się zmieścić na jednym ekranie komputera (do dolnej krawędzi tego elementu)
-  var FIT = { services: '#services .wf-help-row', 'poznaj-sec': '#poznaj-siebie', programy: '.wfp3__dots', join: '#about .parallax-content', team: '#team .row' };
+  var TECH = !!document.getElementById('wft');      // strona „Technologia dla zdrowia” (29.11)
+
+  /* ---------- konfiguracja stron ----------
+     starts — elementy, od których zaczynają się kolejne moduły (pierwszy moduł = początek strony)
+     names  — napisy na przycisku „następna sekcja”
+     fit    — części, które na komputerze mają się zmieścić na jednym ekranie (box = co pomniejszyć, part = do dolnej krawędzi czego)
+     center — moduły niższe niż ekran, ustawiane na środku (widać kawałek sąsiednich sekcji) */
+  var CFG = TECH ? {
+    starts: ['#co-na-co', '.wft-ticker', '.wft-deck__track', '#producenci', '#wiedza', '#swiadome-wybory', '#zgloszenie', '#footer-placeholder'],
+    names: { '#co-na-co': 'Co zamienić na co', '.wft-ticker': 'Moduły programu', '.wft-deck__track': 'Przeglądaj moduły', '#producenci': 'Dla producentów',
+      '#wiedza': 'Wiedza, która pomaga wybierać', '#swiadome-wybory': 'Świadome wybory', '#zgloszenie': 'Napisz do nas', '#footer-placeholder': 'Kontakt' },
+    fit: [{ key: 'start', sec: '.wft-hero', box: '.wft-hero__panel', part: '.wft-hero__panel', top0: true }],
+    center: ['#producenci'],
+    observe: ['.wft-hero', '#moduly', '#wiedza', '#zgloszenie', '#footer-placeholder']
+  } : {
+    starts: ['#services', '#poznaj-sec', '#programy', '#join', '#experience', '#projects', '#pricing', '#team', '#contact-info', '#contacts', '#footer-placeholder'],
+    names: { '#services': 'Konsultacje', '#poznaj-sec': 'Poznaj siebie', '#programy': 'Nasze programy', '#join': 'Dołącz do nas · O nas',
+      '#experience': 'Doświadczenie', '#projects': 'Projekty', '#pricing': 'Wsparcie', '#team': 'Zarząd', '#contact-info': 'Kontakt', '#contacts': 'Formularz', '#footer-placeholder': 'Kontakt' },
+    fit: [
+      { key: '#services', sec: '#services', box: '#services .wf-help-row', part: '#services .wf-help-row' },
+      { key: '#poznaj-sec', sec: '#poznaj-sec', box: '#poznaj-sec > .container', part: '#poznaj-siebie' },
+      { key: '#programy', sec: '#programy', box: '#programy > .container', part: '.wfp3__dots' },
+      { key: '#join', sec: '#join', box: '#about .parallax-content', part: '#about .parallax-content', skip: '#about.about-open' },
+      { key: '#team', sec: '#team', box: '#team > .container-fluid', part: '#team .row' }
+    ],
+    center: [],
+    observe: ['#services', '#programy', '#about', '#team', '#footer-placeholder']
+  };
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DUR = reduce ? 1 : 750;
 
@@ -33,18 +57,34 @@
   }
   function maxY() { return Math.max(0, html.scrollHeight - window.innerHeight); }
   function desktop() { return window.innerWidth >= 992 && window.innerHeight >= 520; }
+  // sceny krokowe z js/technologia.js (zamiany, talia modułów): window.WFT = { steppers: [...], handles(dir) }
+  function stepperFor(el) {
+    var W = window.WFT; if (!W || !W.steppers) return null;
+    for (var i = 0; i < W.steppers.length; i++) if (W.steppers[i].track === el) return W.steppers[i];
+    return null;
+  }
+  function wftHandles(dir) { return !!(window.WFT && window.WFT.handles && window.WFT.handles(dir)); }
 
   /* ---------- moduły: granice ---------- */
   function measure() {
     var els = [];
-    STARTS.forEach(function (s) { var e = $(s); if (visible(e)) els.push(e); });
-    els.sort(function (a, b) { return docTop(a) - docTop(b); });
+    CFG.starts.forEach(function (s) { var e = $(s); if (visible(e)) els.push({ el: e, key: s }); });
+    els.sort(function (a, b) { return docTop(a.el) - docTop(b.el); });
     var nh = navH(), vh = window.innerHeight, my = maxY();
-    mods = [{ el: null, id: 'start', start: 0 }].concat(els.map(function (e) { return { el: e, id: e.id, start: docTop(e) }; }));
+    mods = [{ el: null, id: 'start', key: 'start', start: 0 }].concat(els.map(function (o) { return { el: o.el, id: o.el.id, key: o.key, start: docTop(o.el) }; }));
     mods.forEach(function (m, i) {
-      var next = mods[i + 1];
-      m.snap = i === 0 ? 0 : Math.min(my, Math.max(0, Math.round(m.start - nh)));
-      m.end = next ? Math.round(next.start - vh) : my;
+      var next = mods[i + 1], st = m.el && stepperFor(m.el);
+      m.stepper = st || null;
+      if (st) { m.snap = Math.round(st.pos(0)); m.end = Math.round(st.pos(st.last)); }
+      else {
+        m.snap = i === 0 ? 0 : Math.round(m.start - nh);
+        m.end = next ? Math.round(next.start - vh) : my;
+        if (next && CFG.center.indexOf(m.key) >= 0) {
+          var h = next.start - m.start, room = vh - nh;
+          if (h < room) m.snap = m.end = Math.round(m.start - nh - (room - h) / 2);
+        }
+      }
+      m.snap = Math.min(my, Math.max(0, m.snap));
       m.end = Math.min(my, Math.max(m.snap, m.end));
     });
     return mods;
@@ -55,28 +95,34 @@
     for (var i = 0; i < mods.length; i++) if (y >= mods[i].snap - 2) c = i;
     return c;
   }
+  function nameOf(m) { return CFG.names[m.key] || 'Dalej'; }
 
-  /* ---------- pełny ekran i dopasowanie (komputer) ---------- */
+  /* ---------- pełny ekran i dopasowanie ---------- */
   function layout() {
     var vh = window.innerHeight, nh = navH(), avail = vh - nh;
     html.style.setProperty('--wfs-h', avail + 'px');
+    html.style.setProperty('--wfs-vh', vh + 'px');
     var join = $('#join');
-    html.style.setProperty('--wfs-join', (join ? join.offsetHeight : 0) + 'px');
-    Object.keys(FIT).forEach(function (id) {
-      var sec = document.getElementById(id), part = $(FIT[id]);
-      if (!sec || !part || !visible(sec)) return;
-      // pomniejszamy tylko treść pod nagłówkiem — nagłówki sekcji zostają w jednym rozmiarze
-      var box = sec.querySelector(':scope > .container, :scope > .container-fluid') || sec;
-      if (id === 'services') box = $('#services .wf-help-row') || box;
-      if (id === 'join') box = $('#about .parallax-content') || box;
+    if (join) html.style.setProperty('--wfs-join', join.offsetHeight + 'px');
+    // Technologia: pasek z hasłami + nagłówek „Moduły programu” wypełniają razem jeden ekran
+    var tick = $('.wft-ticker'), track = $('.wft-deck__track');
+    if (tick && track) {
+      var fillNow = parseFloat(getComputedStyle(html).getPropertyValue('--wfs-tickfill')) || 0;
+      var natural = docTop(track) - docTop(tick) - fillNow;
+      html.style.setProperty('--wfs-tickfill', Math.max(0, Math.round(avail - natural)) + 'px');
+    }
+    CFG.fit.forEach(function (f) {
+      var sec = $(f.sec), part = $(f.part), box = $(f.box);
+      if (!sec || !part || !box || !visible(sec)) return;
       var cur = parseFloat(box.style.zoom) || 1, z = 1;
-      // rozwinięte „O nas” i telefon/tablet — bez pomniejszania, zwykłe przewijanie
-      if (desktop() && !(id === 'join' && $('#about.about-open'))) {
+      // telefon/tablet i rozwinięte „O nas” — bez pomniejszania, zwykłe przewijanie
+      if (desktop() && !(f.skip && $(f.skip))) {
         // wysokość „naturalna” = zmierzona / obecny zoom (bez zdejmowania zoomu — inaczej ResizeObserver kręciłby się w kółko)
         var boxTop = docTop(box), pre = boxTop - docTop(sec);
         var post = box === sec ? 0 : parseFloat(getComputedStyle(sec).paddingBottom) || 0;
         var need = (docTop(part) + part.getBoundingClientRect().height - boxTop) / cur + 8;
         var room = avail - pre - post;
+        if (f.top0) { var cs = getComputedStyle(sec); room = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); need = box.getBoundingClientRect().height / cur + 8; }
         if (need > room) z = Math.max(0.72, room / need);
       }
       if (Math.abs(z - cur) > 0.01) box.style.zoom = z >= 0.999 ? '' : z.toFixed(3);
@@ -106,6 +152,7 @@
     measure();
     if (i < 0 || i >= mods.length) return;
     var m = mods[i], y = dir > 0 ? m.snap : m.end;
+    if (m.stepper) m.stepper.set(dir > 0 ? 0 : m.stepper.last);
     html.classList.add('wfs-moving');
     animTo(y, DUR, function () {
       html.classList.remove('wfs-moving');
@@ -119,7 +166,7 @@
   function edge(dir) {
     measure();
     var y = window.pageYOffset, i = curIndex(y), m = mods[i];
-    if (!(dir > 0 ? y >= m.end - 2 : y <= m.snap + 2)) return false;
+    if (!m.stepper && !(dir > 0 ? y >= m.end - 2 : y <= m.snap + 2)) return false;
     if ((dir > 0 && i < mods.length - 1) || (dir < 0 && i > 0)) go(i + dir, dir);
     return true;
   }
@@ -138,11 +185,11 @@
     var show = false;
     if (!anim && mods.length) {
       var y = window.pageYOffset, i = curIndex(y), m = mods[i];
-      if (i < mods.length - 1 && y >= m.end - 2) {
+      if (i < mods.length - 1 && !m.stepper && y >= m.end - 2) {
         show = true;
         if (nextIdx !== i + 1) {
           nextIdx = i + 1;
-          var n = mods[nextIdx], name = NAMES[n.id] || 'Dalej';
+          var name = nameOf(mods[nextIdx]);
           nextBtn.querySelector('.wfs-next__lbl').textContent = name;
           nextBtn.setAttribute('aria-label', 'Przejdź do sekcji: ' + name);
         }
@@ -184,7 +231,7 @@
 
   /* czy zdarzenie dotyczy czegoś, co przewija się samo (okna, czat, modale)? */
   function ownScroller(t) {
-    if (document.body.classList.contains('modal-open') || html.style.overflow === 'hidden') return true;
+    if (document.body.classList.contains('modal-open') || html.style.overflow === 'hidden' || html.classList.contains('wft-lock')) return true;
     for (var el = t; el && el !== document.body && el !== html; el = el.parentElement) {
       if (el === nextBtn) return false;
       if (el.getAttribute && (el.getAttribute('role') === 'dialog' || el.getAttribute('aria-modal') === 'true')) return true;
@@ -201,17 +248,18 @@
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || ownScroller(e.target)) return;
     var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
     var dir = dy > 0 ? 1 : (dy < 0 ? -1 : 0); if (!dir) return;
-    e.preventDefault();
     var now = Date.now(), a = Math.abs(dy);
     var fresh = now - wLast > 160 || dir !== wDir || (a > wAbs * 1.8 && a > 20 && now - wAt > 220);
     wLast = now; wAbs = a; wDir = dir;
     if (fresh) { wUsed = false; wAt = now; }
+    if (!anim && wftHandles(dir)) { wUsed = true; stopSmooth(); return; }   // krok sceny Technologii — obsługuje js/technologia.js
+    e.preventDefault();
     stopGlide();
     if (anim) { if (fresh && !wUsed) { wUsed = true; queued = dir; } return; }
     if (wUsed) return;
     measure();
     var y = sTarget !== null ? sTarget : window.pageYOffset, m = mods[curIndex(window.pageYOffset)];
-    if (dir > 0 ? y >= m.end - 2 : y <= m.snap + 2) {
+    if (m.stepper || (dir > 0 ? y >= m.end - 2 : y <= m.snap + 2)) {
       if (!fresh) return;                  // końcówka bezwładności po dojechaniu do krawędzi — nie przerzuca dalej
       wUsed = true; stopSmooth(); edge(dir); return;
     }
@@ -239,8 +287,9 @@
       if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
       if (Math.abs(dx) > Math.abs(dy)) { tMode = 'free'; return; }
       tDir = dy > 0 ? 1 : -1;
+      if (!anim && wftHandles(tDir)) { tMode = 'free'; return; }   // krok sceny Technologii
       var y0 = window.pageYOffset;
-      tMode = anim || (tDir > 0 ? y0 >= tMod.end - 2 : y0 <= tMod.snap + 2) ? 'edge' : 'scroll';
+      tMode = anim || tMod.stepper || (tDir > 0 ? y0 >= tMod.end - 2 : y0 <= tMod.snap + 2) ? 'edge' : 'scroll';
     }
     e.preventDefault();
     if (tMode === 'edge') {
@@ -284,6 +333,7 @@
     if (!dir || e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target || {};
     if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName || '') || t.isContentEditable || ownScroller(t)) return;
+    if (!anim && wftHandles(dir)) return;
     e.preventDefault();
     if (anim) { queued = dir; return; }
     if (edge(dir)) return;
@@ -300,7 +350,7 @@
   // stopka i kalendarzyk wczytują się później; „Pokaż więcej” w „O nas” zmienia wysokość
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(relayout);
-    ['#services', '#programy', '#about', '#team', '#footer-placeholder'].forEach(function (s) { var e = $(s); if (e) ro.observe(e); });
+    CFG.observe.forEach(function (s) { var e = $(s); if (e) ro.observe(e); });
   }
   /* ---------- kotwice: wejście z podstrony (index.html#team) i linki w stopce → sekcja tuż pod menu (29.11) ---------- */
   function hashY(id) {
@@ -334,5 +384,6 @@
   }
 
   makeNext();
+  if (TECH) html.classList.add('wfs-dark');
   html.classList.add('wfs-on');
 })();

@@ -590,3 +590,25 @@ html.wft-lock, html.wft-lock body { overflow: hidden; }
 
 /* 29.11 (Adam): na ciemnej górze strony hamburger dostaje tę samą jasną poświatę co logo WorldFoundation (style.css: .brand img) */
 .rd-navbar-toggle { filter: drop-shadow(0 2px 8px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
+
+/* ===== 29.11 (Adam): przewijanie moduł po module (js/sekcje.js + css/sekcje.css) ===== */
+/* baner na jeden ekran: szerszy, niższy szklany panel */
+@media (min-width: 992px) {
+  html.wfs-on .wft-hero { height: var(--wfs-vh, 100vh); min-height: 560px; padding: 96px 0 34px; display: flex; align-items: center; box-sizing: border-box; }
+  html.wfs-on .wft-hero > .container { width: 100%; }
+  html.wfs-on .wft-hero__panel { max-width: 1000px; padding: 30px 40px 28px; }
+  html.wfs-on .wft-hero .wfh-box { max-width: 860px; margin-top: 16px; }
+  html.wfs-on .wft-hero .wfd-actions { margin-top: 18px; }
+}
+@media (max-width: 991px) { html.wfs-on .wft-hero { min-height: var(--wfs-vh, 100svh); } }
+/* pasek z hasłami + nagłówek „Moduły programu” = jeden ekran (--wfs-tickfill liczy js/sekcje.js) */
+html.wfs-on .wft-deck__head { margin-top: calc(var(--wfs-tickfill, 0px) * .45); margin-bottom: calc(var(--wfs-tickfill, 0px) * .55); }
+/* „Świadome wybory na co dzień” — cały ekran, kafelek na środku */
+html.wfs-on #swiadome-wybory { min-height: var(--wfs-h, calc(100vh - 77px)); display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 76px; }
+html.wfs-on #swiadome-wybory > .container { width: 100%; }
+/* formularz i wiedza: miejsce na dole na przycisk „następna sekcja” */
+html.wfs-on #wiedza, html.wfs-on #zgloszenie { padding-bottom: 96px; }
+/* przycisk „następna sekcja” w ciemnym stylu strony (jak „Pomiń”, tylko spokojniejszy) */
+html.wfs-dark .wfs-next { background: rgba(10, 14, 40, .55); color: #fff; border-color: rgba(255, 255, 255, .22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12); }
+html.wfs-dark .wfs-next:hover, html.wfs-dark .wfs-next:focus-visible { background: linear-gradient(120deg, #8be3ff, #6c8cff 55%, #c084fc); color: #06101e; }

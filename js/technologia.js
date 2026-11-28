@@ -337,11 +337,17 @@
     return (dir < 0 && (s.idx === 0 || s.before())) || (dir > 0 && s.idx === s.last && !s.before());
   }
 
+  // 29.11 (Adam): przewijanie moduł po module (js/sekcje.js) — sceny krokowe są modułami; sekcje.js przejmuje ruch na wyjściu
+  window.WFT = {
+    steppers: steppers.map(function (s) { return { track: s.track, pos: s.pos, last: s.last, set: function (i) { s.idx = i; s.lastDir = i ? -1 : 1; } }; }),
+    handles: function (dir) { var s = activeStepper(); return !!s && (s.busy || !atExit(s, dir)); }
+  };
+
   // wjazd do sekcji rozpędem / przeciągnięciem paska → zatrzymaj i ustaw na kroku od strony wejścia
   var lastY = window.pageYOffset;
   window.addEventListener('scroll', function () {
     var y = window.pageYOffset;
-    if (!animating) {
+    if (!animating && !html.classList.contains('wfs-moving')) {   // 29.11: w trakcie przejazdu modułu (js/sekcje.js) nie poprawiamy
       var s = activeStepper();
       if (s && !s.busy && !s.before() && Math.abs(y - s.pos(s.idx)) > 3) {
         var i = lastY < s.pos(0) - 3 ? 0 : (lastY > s.pos(s.last) + 3 ? s.last : s.nearest());
