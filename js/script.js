@@ -980,6 +980,12 @@ $(function() {
 				}
 			} );
 
+			// 2026-11-29 (Adam): na telefonie stuknięcie w pozycję menu od razu chowa menu (strona jedzie do sekcji / otwiera podstronę)
+			$( document ).on( 'click', '.rd-navbar-nav a', function () {
+				var $toggle = $( '.rd-navbar-toggle' ).first();
+				if ( $toggle.hasClass( 'active' ) ) setTimeout( function () { if ( $toggle.hasClass( 'active' ) ) $toggle.trigger( 'click' ); }, 0 );
+			} );
+
 			// Transparent navbar on scroll logic
 			var $navbar = plugins.rdNavbar;
 			function toggleNavbarTransparency() {

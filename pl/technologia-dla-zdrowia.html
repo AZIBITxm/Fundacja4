@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="../css/dolacz.css?v=20261120b">
   <link rel="stylesheet" href="../css/wf-forms.css?v=20261120d">
   <link rel="stylesheet" href="../css/program.css?v=20261123g">
-  <link rel="stylesheet" href="../css/technologia.css?v=20261128u">
+  <link rel="stylesheet" href="../css/technologia.css?v=20261129a">
   <!-- Tryb „strona w przebudowie” (zlecenie 6A) — przełącznik WF_PRZEBUDOWA w js/przebudowa.js -->
   <link rel="stylesheet" href="../css/przebudowa.css?v=20261127a">
   <script src="../js/przebudowa.js?v=20261124a"></script>
@@ -77,16 +77,26 @@
                     </ul>
                   </div>
                   <ul class="rd-navbar-nav">
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#home">Home</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#services">Konsultacje</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#about">O Nas</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#experience">Współpraca</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#projects">Projekty</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#pricing">Wsparcie</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#team">Zarząd</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="dolacz.html">Dołącz</a></li>
-                    <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#contact-info">Kontakt</a></li>
-                  </ul>
+                        <!-- Menu wspólne dla stron PL (Adam 29.11.2026) — przy zmianie popraw na wszystkich stronach z tym menu -->
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#home">Home</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#services">Konsultacje</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#poznaj-sec">Poznaj siebie</a></li>
+                        <li class="rd-nav-item has-dropdown active">
+                          <a class="rd-nav-link" href="index.html#programy">Programy</a>
+                          <div class="rd-navbar-dropdown">
+                            <ul class="rd-navbar-dropdown-list">
+                              <li class="rd-navbar-dropdown-item"><a class="rd-navbar-dropdown-link" href="technologia-dla-zdrowia.html">Technologia dla zdrowia</a></li>
+                              <li class="rd-navbar-dropdown-item"><a class="rd-navbar-dropdown-link" href="program-dla-rodzicow.html">Technoferencja w rodzinie</a></li>
+                              <li class="rd-navbar-dropdown-item"><a class="rd-navbar-dropdown-link" href="program-rodzic-nie-jestes-sam.html">Nie jesteś sam</a></li>
+                            </ul>
+                          </div>
+                        </li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#join">O nas</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#team">Zarząd</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="dolacz.html">Dołącz</a></li>
+                        <li class="rd-nav-item wf-nav-wesprzyj"><a class="rd-nav-link" href="index.html#wplaty">Wesprzyj</a></li>
+                        <li class="rd-nav-item"><a class="rd-nav-link" href="index.html#contact-info">Kontakt</a></li>
+                      </ul>
                 </div>
               </div>
             </div>
@@ -265,11 +275,11 @@
 
   <!-- Javascript-->
   <script src="../js/core.min.js"></script>
-  <script src="../js/script.js?v=20261126a"></script>
+  <script src="../js/script.js?v=20261129a"></script>
   <script src="../js/wf-chat.js?v=20261121b"></script>
   <script src="../js/wf-hero-slides.js?v=20261123d"></script>
   <script src="../js/technologia-data.js?v=20261128za"></script>
-  <script src="../js/technologia.js?v=20261128s"></script>
+  <script src="../js/technologia.js?v=20261129a"></script>
   <script>window.WF_FORMS = { api: "https://meble-crm.vercel.app/api/public/wf-form" };</script>
   <script src="../js/wf-forms.js?v=20261120b"></script>
 </body>

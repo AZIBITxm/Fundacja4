@@ -587,3 +587,6 @@ html.wft-lock, html.wft-lock body { overflow: hidden; }
 /* talia: dolny „Pomiń” odrobinę wyżej; scena zamian: „Zobacz, jak to działa” znów zaokrąglony (jak w poprzedniej wersji) */
 .wft-deck__sticky .wft-skip--down { bottom: max(42px, 6vh); }
 .wft-pair__go { border-radius: 999px !important; }
+
+/* 29.11 (Adam): na ciemnej górze strony hamburger dostaje tę samą jasną poświatę co logo WorldFoundation (style.css: .brand img) */
+.rd-navbar-toggle { filter: drop-shadow(0 2px 8px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }

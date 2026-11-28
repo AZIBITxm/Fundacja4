@@ -353,7 +353,8 @@
         animScroll(s.pos(i), 320, function () { html.style.overflow = ''; s.busy = false; });
       }
     }
-    if (y !== lastY) scrollDir = y > lastY ? 1 : -1;
+    // 29.11 (Adam): kierunek „Pomiń” z ruchu użytkownika — kroki sceny w górę jadą chwilami w dół, więc animacji nie liczymy
+    if (y !== lastY && !animating) scrollDir = y > lastY ? 1 : -1;
     lastY = y;
     updateSkip();
   }, { passive: true });
@@ -395,6 +396,7 @@
   window.addEventListener('wheel', function (e) {
     var s = activeStepper(); if (!s) return;
     var dir = e.deltaY > 0 ? 1 : (e.deltaY < 0 ? -1 : 0); if (!dir) return;
+    if (scrollDir !== dir) { scrollDir = dir; updateSkip(); }
     var now = Date.now(), a = Math.abs(e.deltaY);
     // nowy gest: przerwa w zdarzeniach, zmiana kierunku albo wyraźny nowy „pych” w trakcie wygasającej bezwładności
     if (now - wLast > 140 || dir !== wDir || (a > wAbs * 1.8 && a > 20 && now - wAt > 180)) wUsed = false;
@@ -412,6 +414,7 @@
     if (tY === null || tFree) return;
     var s = activeStepper(); if (!s) return;
     var dy = tY - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
+    if (Math.abs(dy) >= 6 && scrollDir !== dir) { scrollDir = dir; updateSkip(); }
     if (!tUsed && Math.abs(dy) < 6) return;
     if (!tUsed && !s.busy && atExit(s, dir)) { tFree = true; return; }
     e.preventDefault();
@@ -425,7 +428,7 @@
     var k = e.key, dir = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1 : ((k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0);
     if (!dir || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
     var s = activeStepper(); if (!s || atExit(s, dir)) return;
-    e.preventDefault(); s.step(dir);
+    e.preventDefault(); scrollDir = dir; updateSkip(); s.step(dir);
   });
 
   window.addEventListener('resize', onScroll);

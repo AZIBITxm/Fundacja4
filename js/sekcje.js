@@ -302,6 +302,37 @@
     var ro = new ResizeObserver(relayout);
     ['#services', '#programy', '#about', '#team', '#footer-placeholder'].forEach(function (s) { var e = $(s); if (e) ro.observe(e); });
   }
+  /* ---------- kotwice: wejście z podstrony (index.html#team) i linki w stopce → sekcja tuż pod menu (29.11) ---------- */
+  function hashY(id) {
+    var el = id && document.getElementById(id);
+    if (!el || !el.offsetHeight || el.closest('.modal')) return null;
+    measure();
+    var top = docTop(el), i = curIndex(Math.max(0, top - navH()) + 2), m = mods[i];
+    if (m.el === el) return m.snap;
+    return Math.max(m.snap, Math.min(m.end, Math.round(top - navH())));
+  }
+  function goHash(id, smooth) {
+    var y = hashY(id); if (y === null) return false;
+    if (smooth) { html.classList.add('wfs-moving'); animTo(y, DUR, function () { html.classList.remove('wfs-moving'); updNext(); }); }
+    else { window.scrollTo(0, y); updNext(); }
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || a.closest('.rd-navbar-nav') || a.hasAttribute('data-toggle') || a.hasAttribute('data-wfc-open')) return;
+    var url; try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.pathname !== location.pathname || !url.hash) return;
+    if (goHash(decodeURIComponent(url.hash.slice(1)), true)) e.preventDefault();
+  });
+  if (location.hash) {
+    // poprawki po doczytaniu stopki/obrazków — tylko dopóki użytkownik sam nie przewinął
+    var hid = decodeURIComponent(location.hash.slice(1)), lastFix = null, fix = function () {
+      if (lastFix !== null && Math.abs(window.pageYOffset - lastFix) > 3) return;
+      goHash(hid, false); lastFix = window.pageYOffset;
+    };
+    window.addEventListener('load', function () { fix(); setTimeout(fix, 400); setTimeout(fix, 1200); });
+  }
+
   makeNext();
   html.classList.add('wfs-on');
 })();
