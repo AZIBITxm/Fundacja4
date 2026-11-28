@@ -5,7 +5,9 @@
  *
  *  • Moduł mieszczący się na ekranie: jeden ruch kółkiem / jedno przesunięcie palcem = przejazd do następnego (poprzedniego) modułu.
  *  • Moduł dłuższy od ekranu (Start, Programy, rozwinięte „O nas”, telefon): w środku zwykłe przewijanie; po dojechaniu do końca
- *    pierwszy ruch jest „pusty” (pokazuje podpowiedź, dokąd dalej), dopiero następny przenosi do kolejnego modułu.
+ *    następny ruch od razu przenosi dalej (29.11, Adam: bez „pustego” ruchu). Końcówka ruchu, który dojechał do krawędzi, nie przerzuca.
+ *  • Po dojechaniu do końca sekcji na dole pojawia się przezroczysty przycisk z nazwą następnej sekcji (.wfs-next).
+ *  • Telefon: strona jedzie za palcem i sama wyhamowuje, miękko stając na granicy modułu (bez cofania = bez podskakiwania).
  *  • Każdy moduł zaczyna się tuż pod przypiętym menu. W górę działa odwrotnie (lądujemy na końcu poprzedniego modułu).
  *  • Na komputerze moduły, które mają się mieścić na jednym ekranie, są w razie potrzeby lekko pomniejszane (zoom).
  */
@@ -79,76 +81,102 @@
       }
       if (Math.abs(z - cur) > 0.01) box.style.zoom = z >= 0.999 ? '' : z.toFixed(3);
     });
-    measure();
+    measure(); updNext();
   }
 
   /* ---------- animowany przejazd ---------- */
   var anim = null;
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   function animTo(y, dur, done) {
-    stopSmooth();
-    var from = window.pageYOffset, d = y - from, t0 = performance.now();
+    stopSmooth(); stopGlide();
+    var from = window.pageYOffset, d = y - from, t0 = performance.now(), me = {};
     if (anim) cancelAnimationFrame(anim.raf);
-    anim = {};
+    anim = me;
     (function step(now) {
+      if (anim !== me) return;
       var p = Math.min(1, (now - t0) / dur);
       window.scrollTo(0, Math.round(from + d * ease(p)));
-      if (p < 1) anim.raf = requestAnimationFrame(step);
+      if (p < 1) me.raf = requestAnimationFrame(step);
       else { anim = null; if (done) done(); }
     })(t0);
   }
-  var armed = 0;          // kierunek (1/-1), w którym następny ruch przenosi od razu; 2 = oba
   var queued = 0;
   function go(i, dir) {
     measure();
     if (i < 0 || i >= mods.length) return;
     var m = mods[i], y = dir > 0 ? m.snap : m.end;
-    hideHint();
     html.classList.add('wfs-moving');
     animTo(y, DUR, function () {
       html.classList.remove('wfs-moving');
-      armed = 2; edgeHit = 0;
       var q = queued; queued = 0;
+      updNext();
       if (q) edge(q);
     });
+    updNext();
   }
+  // ruch na granicy modułu (albo w module mieszczącym się na ekranie) → od razu następny/poprzedni moduł
   function edge(dir) {
-    // ruch na granicy modułu (albo w module mieszczącym się na ekranie)
     measure();
     var y = window.pageYOffset, i = curIndex(y), m = mods[i];
-    var atEnd = dir > 0 ? y >= m.end - 2 : y <= m.snap + 2;
-    if (!atEnd) return false;
-    if (dir > 0 && i === mods.length - 1) return true;
-    if (dir < 0 && i === 0) return y <= 2;
-    if (armed === 2 || armed === dir) { go(i + dir, dir); return true; }
-    armed = dir; showHint(dir, mods[i + dir]);
+    if (!(dir > 0 ? y >= m.end - 2 : y <= m.snap + 2)) return false;
+    if ((dir > 0 && i < mods.length - 1) || (dir < 0 && i > 0)) go(i + dir, dir);
     return true;
   }
 
-  /* ---------- podpowiedź na granicy ---------- */
-  var hint = null, hintT = 0;
-  function showHint(dir, m) {
-    if (!m) return;
-    if (!hint) { hint = document.createElement('div'); hint.className = 'wfs-hint'; hint.setAttribute('aria-hidden', 'true'); document.body.appendChild(hint); }
-    var name = NAMES[m.id] || (m.id === 'start' ? 'Początek strony' : '');
-    hint.innerHTML = (dir > 0 ? '<span>Przewiń jeszcze raz</span><b>' + name + ' ↓</b>' : '<span>Przewiń jeszcze raz</span><b>↑ ' + name + '</b>');
-    hint.className = 'wfs-hint wfs-hint--' + (dir > 0 ? 'down' : 'up');
-    hint.style.top = dir < 0 ? (navH() + 14) + 'px' : '';
-    void hint.offsetWidth; hint.classList.add('is-on');
-    clearTimeout(hintT); hintT = setTimeout(hideHint, 1800);
+  /* ---------- przycisk „następna sekcja” na dole (szkło) ---------- */
+  var nextBtn = null, nextIdx = -1, updRaf = 0;
+  function makeNext() {
+    nextBtn = document.createElement('button');
+    nextBtn.type = 'button'; nextBtn.className = 'wfs-next'; nextBtn.tabIndex = -1;
+    nextBtn.innerHTML = '<span class="wfs-next__lbl"></span><span class="wfs-next__arr" aria-hidden="true">↓</span>';
+    nextBtn.addEventListener('click', function () { if (nextIdx > 0 && !anim) go(nextIdx, 1); });
+    document.body.appendChild(nextBtn);
   }
-  function hideHint() { if (hint) hint.classList.remove('is-on'); }
+  function updNext() {
+    if (!nextBtn) return;
+    var show = false;
+    if (!anim && mods.length) {
+      var y = window.pageYOffset, i = curIndex(y), m = mods[i];
+      if (i < mods.length - 1 && y >= m.end - 2) {
+        show = true;
+        if (nextIdx !== i + 1) {
+          nextIdx = i + 1;
+          var n = mods[nextIdx], name = NAMES[n.id] || 'Dalej';
+          nextBtn.querySelector('.wfs-next__lbl').textContent = name;
+          nextBtn.setAttribute('aria-label', 'Przejdź do sekcji: ' + name);
+        }
+      }
+    }
+    nextBtn.classList.toggle('is-on', show);
+    nextBtn.tabIndex = show ? 0 : -1;
+  }
+  var mT = 0;
+  window.addEventListener('scroll', function () {
+    if (updRaf) return;
+    updRaf = requestAnimationFrame(function () {
+      updRaf = 0;
+      if (anim) return;
+      var now = Date.now(); if (now - mT > 400) { mT = now; measure(); }
+      updNext();
+    });
+  }, { passive: true });
 
-  /* ---------- płynne przewijanie w środku modułu (kółko / gładzik) ---------- */
+  /* ---------- płynne przewijanie w środku modułu (kółko / gładzik / klawiatura) ---------- */
   var sTarget = null, sRaf = 0;
   function stopSmooth() { if (sRaf) cancelAnimationFrame(sRaf); sRaf = 0; sTarget = null; }
   function smoothBy(dy, lo, hi) {
     if (sTarget === null) sTarget = window.pageYOffset;
     sTarget = Math.max(lo, Math.min(hi, sTarget + dy));
+    var last = null;
     if (!sRaf) sRaf = requestAnimationFrame(function tick() {
       var y = window.pageYOffset, d = sTarget - y;
-      if (Math.abs(d) < 1) { window.scrollTo(0, sTarget); sRaf = 0; sTarget = null; return; }
-      window.scrollTo(0, y + d * 0.22);
+      // koniec: u celu albo strona nie drgnęła od ostatniej klatki (zaokrąglenia / ktoś inny przewija) — nigdy nie kręcić się w miejscu
+      if (Math.abs(d) <= 1.5 || (last !== null && Math.abs(y - last) < 0.5)) { if (Math.abs(d) <= 1.5) window.scrollTo(0, sTarget); sRaf = 0; sTarget = null; return; }
+      var st = d * 0.22;
+      if (Math.abs(st) < 1.5) st = d > 0 ? 1.5 : -1.5;
+      last = y;
+      window.scrollTo(0, y + st);
       sRaf = requestAnimationFrame(tick);
     });
     return sTarget;
@@ -156,8 +184,9 @@
 
   /* czy zdarzenie dotyczy czegoś, co przewija się samo (okna, czat, modale)? */
   function ownScroller(t) {
-    if (document.body.classList.contains('modal-open') || html.style.overflow === 'hidden' && !html.classList.contains('wfs-moving')) return true;
+    if (document.body.classList.contains('modal-open') || html.style.overflow === 'hidden') return true;
     for (var el = t; el && el !== document.body && el !== html; el = el.parentElement) {
+      if (el === nextBtn) return false;
       if (el.getAttribute && (el.getAttribute('role') === 'dialog' || el.getAttribute('aria-modal') === 'true')) return true;
       var cs = getComputedStyle(el);
       if (cs.position === 'fixed' && el.offsetHeight > 0 && !el.classList.contains('rd-navbar')) return true;
@@ -177,69 +206,77 @@
     var fresh = now - wLast > 160 || dir !== wDir || (a > wAbs * 1.8 && a > 20 && now - wAt > 220);
     wLast = now; wAbs = a; wDir = dir;
     if (fresh) { wUsed = false; wAt = now; }
+    stopGlide();
     if (anim) { if (fresh && !wUsed) { wUsed = true; queued = dir; } return; }
     if (wUsed) return;
     measure();
     var y = sTarget !== null ? sTarget : window.pageYOffset, m = mods[curIndex(window.pageYOffset)];
-    var atEnd = dir > 0 ? y >= m.end - 2 : y <= m.snap + 2;
-    if (atEnd) {
-      if (!fresh) return;                  // reszta bezwładności po dojechaniu do końca — nic
+    if (dir > 0 ? y >= m.end - 2 : y <= m.snap + 2) {
+      if (!fresh) return;                  // końcówka bezwładności po dojechaniu do krawędzi — nie przerzuca dalej
       wUsed = true; stopSmooth(); edge(dir); return;
     }
-    armed = 0;
     var t = smoothBy(dy, m.snap, m.end);
-    if ((dir > 0 && t >= m.end - 1) || (dir < 0 && t <= m.snap + 1)) wUsed = true;   // dojechaliśmy w tym ruchu — następny ruch będzie „pusty”
+    if ((dir > 0 && t >= m.end - 1) || (dir < 0 && t <= m.snap + 1)) wUsed = true;   // dojechał w tym ruchu — dalej dopiero nowym ruchem
   }, { passive: false });
 
-  /* ---------- palec ---------- */
-  var tY = null, tX = 0, tMode = '', tDir = 0, tMod = null, touching = false, relT = 0;
+  /* ---------- palec: strona jedzie za palcem, po puszczeniu sama wyhamowuje i miękko staje na granicy modułu
+     (bez przewijania przeglądarki — dzięki temu nic nie „podskakuje” na granicy) ---------- */
+  var tY = 0, tX = 0, tMode = '', tDir = 0, tMod = null, tFrom = 0, tSamples = [], tDone = false, glide = 0;
+  function stopGlide() { if (glide) cancelAnimationFrame(glide); glide = 0; }
   window.addEventListener('touchstart', function (e) {
-    if (e.touches.length !== 1) { tY = null; return; }
-    tY = e.touches[0].clientY; tX = e.touches[0].clientX; tMode = ''; tDir = 0; touching = true;
+    tMode = '';
+    if (e.touches.length !== 1) { tMode = 'free'; return; }
+    tY = e.touches[0].clientY; tX = e.touches[0].clientX; tDir = 0; tDone = false; tSamples = [];
     if (ownScroller(e.target)) { tMode = 'free'; return; }
-    measure(); tMod = mods[curIndex()];
+    stopGlide(); stopSmooth();
+    measure(); tMod = mods[curIndex()]; tFrom = window.pageYOffset;
   }, { passive: true });
   window.addEventListener('touchmove', function (e) {
-    if (tY === null || tMode === 'free') return;
-    if (anim) { e.preventDefault(); return; }
-    var dy = tY - e.touches[0].clientY, dx = tX - e.touches[0].clientX;
+    if (tMode === 'free' || !tMod) return;
+    if (e.defaultPrevented && !tMode) { tMode = 'free'; return; }   // np. slider, który sam obsłużył ruch
+    var cy = e.touches[0].clientY, dy = tY - cy, dx = tX - e.touches[0].clientX;
     if (!tMode) {
       if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
       if (Math.abs(dx) > Math.abs(dy)) { tMode = 'free'; return; }
       tDir = dy > 0 ? 1 : -1;
-      var y = window.pageYOffset;
-      tMode = (tDir > 0 ? y >= tMod.end - 2 : y <= tMod.snap + 2) ? 'edge' : 'scroll';
+      var y0 = window.pageYOffset;
+      tMode = anim || (tDir > 0 ? y0 >= tMod.end - 2 : y0 <= tMod.snap + 2) ? 'edge' : 'scroll';
     }
+    e.preventDefault();
     if (tMode === 'edge') {
-      e.preventDefault();
-      if (tDir * dy > 28 && !tUsedEdge) { tUsedEdge = true; edge(tDir); }
+      if (!tDone && tDir * dy > 28) {
+        tDone = true;
+        if (anim) queued = tDir; else edge(tDir);
+      }
       return;
     }
-    // zwykłe przewijanie w module — nie dalej niż do jego granicy
-    var yy = window.pageYOffset;
-    if ((dy > 0 && yy >= tMod.end - 1) || (dy < 0 && yy <= tMod.snap + 1)) { e.preventDefault(); clampTo(dy > 0 ? tMod.end : tMod.snap); }
-    else armed = 0;
+    if (anim) return;
+    var y = Math.max(tMod.snap, Math.min(tMod.end, tFrom + dy));
+    window.scrollTo(0, y);
+    var now = performance.now();
+    tSamples.push([now, y]);
+    while (tSamples.length > 2 && now - tSamples[0][0] > 100) tSamples.shift();
   }, { passive: false });
-  var tUsedEdge = false;
-  window.addEventListener('touchstart', function () { tUsedEdge = false; }, { passive: true });
-  window.addEventListener('touchend', function () { tY = null; touching = false; relT = Date.now(); }, { passive: true });
-
-  // bezwładność po puszczeniu palca nie może przejechać za granicę modułu
-  var edgeHit = 0;
-  function clampTo(y) {
-    if (Math.abs(window.pageYOffset - y) > 1) {
-      html.style.overflow = 'hidden';
-      window.scrollTo(0, y);
-      setTimeout(function () { html.style.overflow = ''; }, 300);
-    }
-    armed = 0;
-  }
-  window.addEventListener('scroll', function () {
-    if (anim || !tMod || (!touching && Date.now() - relT > 1600)) return;
-    var y = window.pageYOffset;
-    if (y > tMod.end + 1) clampTo(tMod.end);
-    else if (y < tMod.snap - 1) clampTo(tMod.snap);
+  window.addEventListener('touchend', function () {
+    var mode = tMode; tMode = '';
+    if (mode !== 'scroll' || anim) return;
+    // prędkość z ostatnich ~100 ms → wyhamowanie jak w telefonie, zakończone miękko na granicy modułu
+    var s = tSamples, v = 0;
+    if (s.length > 1) { var a = s[0], b = s[s.length - 1]; if (b[0] - a[0] > 8 && performance.now() - b[0] < 80) v = (b[1] - a[1]) / (b[0] - a[0]); }
+    if (Math.abs(v) < 0.15) return;
+    var from = window.pageYOffset, dist = v * 330;
+    var target = Math.max(tMod.snap, Math.min(tMod.end, from + dist));
+    if (Math.abs(target - from) < 2) return;
+    var part = Math.abs(target - from) / Math.abs(dist);
+    var dur = Math.max(260, (400 + 1000 * Math.min(1, Math.abs(v) / 2.5)) * Math.sqrt(part));
+    var t0 = performance.now(), d = target - from;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, Math.round(from + d * easeOut(p)));
+      glide = p < 1 ? requestAnimationFrame(step) : 0;
+    })(t0);
   }, { passive: true });
+  window.addEventListener('touchcancel', function () { tMode = ''; }, { passive: true });
 
   /* ---------- klawiatura ---------- */
   window.addEventListener('keydown', function (e) {
@@ -249,11 +286,9 @@
     if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName || '') || t.isContentEditable || ownScroller(t)) return;
     e.preventDefault();
     if (anim) { queued = dir; return; }
-    measure();
-    var y = window.pageYOffset, m = mods[curIndex(y)];
-    if (dir > 0 ? y >= m.end - 2 : y <= m.snap + 2) { armed = 2; edge(dir); return; }
-    var stepPx = /Page| /.test(k) ? window.innerHeight * 0.8 : 120;
-    smoothBy(dir * stepPx, m.snap, m.end);
+    if (edge(dir)) return;
+    var m = mods[curIndex()];
+    smoothBy(dir * (/Page| /.test(k) ? window.innerHeight * 0.8 : 120), m.snap, m.end);
   });
 
   /* ---------- start ---------- */
@@ -267,5 +302,6 @@
     var ro = new ResizeObserver(relayout);
     ['#services', '#programy', '#about', '#team', '#footer-placeholder'].forEach(function (s) { var e = $(s); if (e) ro.observe(e); });
   }
+  makeNext();
   html.classList.add('wfs-on');
 })();
