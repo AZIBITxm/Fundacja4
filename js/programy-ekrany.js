@@ -39,37 +39,49 @@
   function cyt(k) { return '<a class="wfp-cyt" href="zrodla-programu.html#' + k + '">[' + k.replace('-', '.') + ']</a>'; }
   function pl(v) { return String(v).replace('.', ','); }
   function spaced(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-  function bar(label, v, max, cls) {
-    return '<div class="wfx-bar ' + (cls || '') + '"><span class="wfx-bar__l">' + label + '</span><span class="wfx-bar__t"><i style="width:' + (v / max * 100).toFixed(2) + '%"></i></span><b>' + pl(v) + '</b></div>';
-  }
   function count(n) { return '<b class="wfx-count" data-n="' + n + '">' + spaced(n) + '</b>'; }
-  function chartFilms() {
-    return h('figure', 'wfx-chart', '<figcaption>Krótkie filmy: im więcej, tym słabiej ' + cyt('B1-11') + '</figcaption>' +
-      '<p class="wfx-chart__s">Siła związku (wartość |r|) między oglądaniem krótkich filmów a gorszym wynikiem</p>' +
-      bar('Kontrola hamowania', 0.41, 0.5) + bar('Uwaga', 0.38, 0.5) + bar('Funkcjonowanie poznawcze ogółem', 0.34, 0.5) + bar('Zdrowie psychiczne', 0.21, 0.5) +
-      '<p class="wfx-nums"><span>' + count(71) + ' badań</span><span>' + count(98299) + ' uczestników</span></p>' +
-      '<p class="wfx-chart__n">Badanie pokazuje związek, nie przyczynę.</p>');
+  /* Procenty (zgoda Adama 29.11.2026) = przybliżone przeliczenie wyników badań, punkt odniesienia 50%:
+     filmy: 1/2 + arcsin(r)/π (r z B1.11: 0,41 / 0,38 / 0,34 / 0,21); ruch: Φ(d) (d z B6.4: 0,78 / 0,76 / 0,61). Sen: ilorazy szans z B2.6 bez przeliczania. */
+  function row(l, v) {
+    return '<div class="wfx-row"><span>' + l + '</span><div class="wfx-tube"><i class="a"></i><i class="b" style="left:50%;width:' + (v - 50) + '%"></i><u></u></div><b>ok. ' + v + '%</b></div>';
   }
-  function chartSleep() {
-    function pair(l, a, b) { return '<div class="wfx-pair"><p>' + l + '</p>' + bar('Korzystanie przed snem', a, 3) + bar('Sam telefon w sypialni', b, 3, 'is-b') + '</div>'; }
-    return h('figure', 'wfx-chart wfx-chart--sleep', '<figcaption>Urządzenie przenośne a sen dziecka ' + cyt('B2-6') + '</figcaption>' +
-      '<p class="wfx-chart__s">Iloraz szans. Kreska = 1, czyli brak różnicy; im dłuższy pasek za kreską, tym częściej kłopot.</p>' +
-      '<p class="wfx-leg"><span><i></i>korzystanie przed snem</span><span class="is-b"><i></i>samo urządzenie w sypialni</span></p>' +
-      pair('Za krótki sen', 2.17, 1.79) + pair('Gorsza jakość snu', 1.46, 1.53) + pair('Nadmierna senność w ciągu dnia', 2.72, 2.27) +
-      '<p class="wfx-nums"><span>' + count(20) + ' badań</span><span>' + count(125198) + ' dzieci w wieku 6–19 lat</span></p>' +
-      '<p class="wfx-chart__n">Badanie pokazuje związek, nie przyczynę.</p>');
+  function cols(l, a, b) {
+    function c(v, k) { return '<div class="wfx-cyl ' + k + '" style="height:' + (v / 3 * 100).toFixed(1) + '%"><b>' + pl(v) + '×</b></div>'; }
+    return '<div class="wfx-grp"><div class="wfx-cols">' + c(a, 'is-a') + c(b, 'is-b') + '</div><span>' + l + '</span></div>';
+  }
+  function gauge(l, v) {
+    return '<div class="wfx-gauge"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="bg" pathLength="100" d="M12 62a48 48 0 0 1 96 0"/><path class="fg" pathLength="100" style="stroke-dasharray:' + v + ' 200" d="M12 62a48 48 0 0 1 96 0"/><path class="mid" d="M60 5v18"/></svg><b>ok. ' + v + '%</b><span>' + l + '</span></div>';
+  }
+  var NOTE = 'Procenty to przybliżone przeliczenie Fundacji na podstawie wyniku badania; nie są podane wprost w badaniu.';
+  function tiles() {
+    return [
+      { cls: 'wfx-t--films', title: 'Krótkie filmy a uwaga', key: 'B1-11', sub: 'Jaki procent osób oglądających dużo ma słabszy wynik niż przeciętna osoba',
+        plot: row('Samokontrola', 63) + row('Uwaga', 62) + row('Sprawność umysłowa', 61) + row('Zdrowie psychiczne', 57),
+        foot: 'Kreska: 50% = bez różnicy',
+        more: '<h4>Jak to czytać?</h4><p>Na 100 osób, które oglądają krótkie filmy częściej niż przeciętnie, około 63 mają słabszą samokontrolę (powstrzymywanie automatycznej reakcji) niż przeciętna osoba. Gdyby filmy nie miały z tym związku, byłoby to 50 osób.</p><p>Badanie pokazuje związek, nie przyczynę.</p><p class="wfx-nums"><span>' + count(71) + ' badań</span><span>' + count(98299) + ' uczestników</span></p><p class="wfx-small">' + NOTE + ' Wyniki źródłowe (r): samokontrola −0,41, uwaga −0,38, sprawność umysłowa ogółem −0,34, zdrowie psychiczne −0,21.</p>' },
+      { cls: 'wfx-t--sleep', title: 'Urządzenie a sen dziecka', key: 'B2-6', sub: 'Ile razy większe szanse na kłopot niż u dziecka bez urządzenia',
+        plot: '<div class="wfx-plot">' + cols('Za krótki sen', 2.17, 1.79) + cols('Gorsza jakość snu', 1.46, 1.53) + cols('Senność w dzień', 2.72, 2.27) + '</div>',
+        foot: '<span class="wfx-leg"><i class="wfx-k is-a"></i>używane przed snem</span> <span class="wfx-leg"><i class="wfx-k is-b"></i>tylko w sypialni</span>',
+        more: '<h4>Jak to czytać?</h4><p>Linia 1× to dziecko bez urządzenia. 2,17× znaczy, że szanse na za krótki sen są ponad dwa razy większe, gdy dziecko korzysta z urządzenia przed snem. Gdy urządzenie tylko jest w sypialni — 1,79 raza większe.</p><p>„Szanse” to iloraz szans, a nie odsetek dzieci. Badanie pokazuje związek, nie przyczynę.</p><p class="wfx-nums"><span>' + count(20) + ' badań</span><span>' + count(125198) + ' dzieci w wieku 6–19 lat</span></p>' },
+      { cls: 'wfx-t--move', title: 'Ćwiczenia przy ADHD', key: 'B6-4', sub: 'Przeciętne dziecko po ćwiczeniach wypada lepiej niż tyle procent dzieci, które nie ćwiczyły',
+        plot: '<div class="wfx-gs">' + gauge('Elastyczność myślenia', 78) + gauge('Samokontrola', 78) + gauge('Ogółem', 73) + '</div>',
+        foot: 'Kreska: 50% = bez różnicy',
+        more: '<h4>Jak to czytać?</h4><p>Przeciętne dziecko z ADHD po programie ćwiczeń wypada w testach samokontroli lepiej niż około 78 na 100 dzieci z ADHD, które nie ćwiczyły. Gdyby ćwiczenia nic nie dawały, byłoby to 50 dzieci.</p><p>Badanie nie porównuje ćwiczeń z lekami i nie potwierdza, że ruch może je zastąpić.</p><p class="wfx-nums"><span>' + count(15) + ' badań w metaanalizie</span></p><p class="wfx-small">' + NOTE + ' Wyniki źródłowe (wielkość efektu): elastyczność poznawcza 0,78, kontrola hamowania 0,76, funkcje wykonawcze ogółem 0,61.</p>' }
+    ];
+  }
+  function tileEl(t) {
+    var f = h('figure', 'wfx-tile ' + t.cls, '<figcaption>' + t.title + ' ' + cyt(t.key) + '</figcaption><p class="wfx-sub">' + t.sub + '</p><div class="wfx-draw">' + t.plot + '</div><p class="wfx-foot">' + t.foot + '</p>');
+    var b = btn('wfx-zoom', '<span>Powiększ wykres: ' + t.title + '</span>');
+    b.addEventListener('click', function () {
+      var big = h('figure', 'wfx-tile is-big ' + t.cls, '<figcaption>' + t.sub + ' ' + cyt(t.key) + '</figcaption><div class="wfx-draw">' + t.plot + '</div><p class="wfx-foot">' + t.foot + '</p>');
+      win(t.title, put(h('div'), big, h('div', 'wfx-how', t.more)), { origin: b, clone: true, wide: true });
+    });
+    f.appendChild(b); return f;
   }
   function chartNorms() {
     return h('figure', 'wfx-chart wfx-chart--ring', '<figcaption>Krzywda czy umowa? ' + cyt('B5-6') + '</figcaption>' +
       '<div class="wfx-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50" pathLength="100"/><circle class="fg" cx="60" cy="60" r="50" pathLength="100" style="stroke-dasharray:83 100"/></svg><b>83%</b></div>' +
       '<p class="wfx-chart__s">W 83% przypadków przedszkolaki oceniały zdarzenie tak samo jak badacze — jako sprawę moralną albo umowną.</p>');
-  }
-  function chartMove() {
-    return h('figure', 'wfx-chart', '<figcaption>Ćwiczenia a funkcje wykonawcze przy ADHD ' + cyt('B6-4') + '</figcaption>' +
-      '<p class="wfx-chart__s">Wielkość efektu ćwiczeń u dzieci i młodzieży z ADHD</p>' +
-      bar('Elastyczność poznawcza', 0.78, 1) + bar('Kontrola hamowania', 0.76, 1) + bar('Funkcje wykonawcze ogółem', 0.61, 1) +
-      '<p class="wfx-nums"><span>' + count(15) + ' badań w metaanalizie</span></p>' +
-      '<p class="wfx-chart__n">Badanie nie porównuje ćwiczeń z lekami i nie potwierdza, że ruch może je zastąpić.</p>');
   }
   function chartSelf() {
     return h('figure', 'wfx-chart wfx-chart--line', '<figcaption>Nadmierna kontrola a samoregulacja ' + cyt('B7-3') + '</figcaption>' +
@@ -83,6 +95,32 @@
   };
 
   /* ---------- ekrany: Technoferencja ---------- */
+  // Zestaw „wybierz → zobacz opis”: komputer — najechanie pokazuje, kliknięcie zatrzymuje; telefon — okno
+  var hubs = [];
+  function hub(btns, nodes, titles) {
+    var H = { btns: btns, nodes: nodes, pin: -1, on: 0 }, timer = 0;
+    H.show = function (i) {
+      var ch = H.on !== i; H.on = i;
+      btns.forEach(function (b, k) { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+      nodes.forEach(function (n, k) { n.classList.toggle('is-on', k === i); });
+      if (ch && CAN && !phone()) { nodes[i].animate([{ opacity: 0.1, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: SOFT }); charts(nodes[i]); }
+    };
+    H.open = function (i) { win(titles[i], nodes[i], { origin: btns[i] }); };
+    H.setPin = function (i) { H.pin = i; btns.forEach(function (b, k) { b.classList.toggle('is-pin', k === i); }); if (i >= 0) H.show(i); };
+    H.reset = function () { H.setPin(-1); H.show(0); };
+    btns.forEach(function (b, i) {
+      // krótka zwłoka: przejazd myszką do tekstu nie przełącza opisu po drodze
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse' || H.pin >= 0) return; clearTimeout(timer); timer = setTimeout(function () { if (H.pin < 0) H.show(i); }, 90); });
+      b.addEventListener('pointerleave', function () { clearTimeout(timer); });
+      b.addEventListener('focus', function () { if (!phone() && H.pin < 0 && b.matches(':focus-visible')) H.show(i); });
+      b.addEventListener('click', function () {
+        clearTimeout(timer);
+        if (phone()) { H.open(i); return; }
+        H.setPin(H.pin === i ? -1 : i); H.show(i);
+      });
+    });
+    H.reset(); hubs.push(H); return H;
+  }
   function buildTech() {
     slide('Początek', [$('.wfl-hero', main)], { top: true });
 
@@ -94,44 +132,40 @@
     slide('Jak wygląda spotkanie', [put(panel('wfx-quiet'), head2('Jak wygląda spotkanie'), dkP)]);
 
     var oc = $('#o-czym'), bloki = $$('.wfl-blok', oc), closing = $('.wfl-closing', oc);
-    var ring = h('nav', 'wfx-seven'); ring.setAttribute('aria-label', 'Części programu');
+    var toc = $$('.wfl-toc .lv3 a').map(function (a) { return a.textContent.replace(/^\d+\.\s*/, ''); });
+    var SHORT = ['dlaczego trudno odłożyć telefon', 'nuda, pomysły i wspólny czas', 'jak słuchać, żeby dziecko mówiło', 'technoferencja i nasz przykład', 'jak tłumaczyć zasady', 'jelita, ruch i odwaga', 'kiedy pomoc przestaje pomagać'];
+    var ring = h('div', 'wfx-seven'), stage = h('div', 'wfx-stage'), hb = [];
+    ring.setAttribute('role', 'group'); ring.setAttribute('aria-label', 'Części programu');
     bloki.forEach(function (b, i) {
-      var a = h('a', '', '<span>' + (i + 1) + '</span><em>' + $('h3', b).textContent + '</em>'); a.href = '#' + b.id; ring.appendChild(a);
-    });
-    var cards = bloki.map(function (b, i) {
-      var n = i + 1, c = h('div', 'wfx-card wfx-part'), left = h('div', 'wfx-part__l'), right = h('div', 'wfx-part__r');
+      var n = i + 1, left = h('div', 'wfx-part__l'), right = h('div', 'wfx-part__r');
       put(left, $('.wfl-blok__no', b), $('h3', b), $('ul', b));
       var fact = $('.wfl-fact', b), ch = n === 5 ? chartNorms() : (n === 7 ? chartSelf() : null);
       put(right, fact, ch);
-      if (fact || ch) {
-        right.classList.add('wfx-more');
-        var o = btn('wfd-btn wfd-btn--primary wfx-open', 'Zobacz badania'); o.addEventListener('click', function () { win($('h3', left).textContent, right, { origin: o, cards: cards, i: i }); });
-        left.appendChild(o);
-      } else right.appendChild(h('div', 'wfx-art', ART[n] || ''));
-      put(b, left, right); put(c, b); c.style.setProperty('--n', '"' + n + '"');
-      return c;
+      if (!fact && !ch) right.appendChild(h('div', 'wfx-art', ART[n] || ''));
+      put(b, left, right); stage.appendChild(b);
+      var k = btn('wfx-seven__b', '<span>' + n + '</span><em></em><small></small>');
+      $('em', k).textContent = toc[i] || $('h3', b).textContent; $('small', k).textContent = SHORT[i];
+      hb.push(k); ring.appendChild(k);
     });
-    slide('Treść programu', [put(oc, ring)]);
-    slide('Siedem części programu', [], { cards: cards, kind: 'deck' });
+    hub(hb, bloki, bloki.map(function (b) { return $('h3', b).textContent; }));
+    slide('Treść programu', [put(oc, ring, stage)]);
     slide('Po spotkaniu', [put(panel('wfx-quiet'), head2('Po spotkaniu'), closing)]);
 
-    var poj = $('#pojecia'), items = $$('.wfl-glossary > div', poj).map(function (d) {
-      var b = btn('wfx-flip', '<span class="wfx-flip__in"><span class="wfx-flip__f"><strong></strong><em>odwróć kartę</em></span><span class="wfx-flip__b"></span></span>');
-      $('strong', b).textContent = $('dt', d).textContent; $('.wfx-flip__b', b).textContent = $('dd', d).textContent;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.classList.toggle('is-back'))); });
-      return b;
+    var zr = $('#zrodla'), tl = h('div', 'wfx-tiles');
+    tiles().forEach(function (t) { tl.appendChild(tileEl(t)); });
+    zr.insertBefore(tl, $('.wfp-srcbox', zr));
+    slide('Badania naukowe', [zr]);
+    slide('Pełna dokumentacja', [$('#dokumentacja')]);
+
+    var poj = $('#pojecia'), box = h('div', 'wfx-gloss'), grid = h('div', 'wfx-gloss__g'), view = h('div', 'wfx-gloss__v'), gb = [], gn = [], gt = [];
+    $$('.wfl-glossary > div', poj).forEach(function (d) {
+      var t = $('dt', d).textContent, b = btn('wfx-term'), n = h('div', 'wfx-def', '<h3></h3><p></p>');
+      b.textContent = t; $('h3', n).textContent = t; $('p', n).textContent = $('dd', d).textContent;
+      gb.push(b); gn.push(n); gt.push(t); grid.appendChild(b); view.appendChild(n);
     });
     var det = $('details', poj); if (det) det.remove();
-    var g1 = h('div', 'wfx-flips wfx-side'), g2 = h('div', 'wfx-flips wfx-side');
-    items.forEach(function (b, i) { (i < 7 ? g1 : g2).appendChild(b); });
-    slide('Pojęcia', [put(poj, g1)]);
-    slide('Pojęcia, część druga', [put(panel(), head2('Pojęcia, o których mówimy', '2 z 2'), g2)]);
-
-    slide('Telefon a sen', [put(panel(), head2('Liczby z badań'), chartSleep())]);
-    slide('Krótkie filmy i ruch', [put(panel(), head2('Liczby z badań'), put(h('div', 'wfx-two wfx-side'), chartFilms(), chartMove()))]);
-    slide('Badania naukowe', [$('#zrodla')], { quiet: true });
-    slide('Pełna dokumentacja', [$('#dokumentacja')]);
+    hub(gb, gn, gt);
+    slide('Pojęcia', [put(poj, put(box, grid, view))]);
     slide('Zgłoszenie', [$('#zgloszenie')], { form: true });
   }
 
@@ -280,7 +314,7 @@
     }
     if (s.cfg.form && !desktop()) { s.inn.style.zoom = ''; return; }
     var box = s.cfg.top ? $('.wfd-hero__inner', s.el) : $('.wfx-panel, .wfl-sec', s.inn); if (!box) return;
-    shrink(box, function () { return s.el.scrollHeight / Math.max(1, s.el.clientHeight); }, s.cfg.form ? 0.6 : (desktop() ? 0.68 : 0.78));
+    shrink(box, function () { return s.el.scrollHeight / Math.max(1, s.el.clientHeight); }, s.cfg.form ? 0.6 : (desktop() ? 0.68 : 0.72));
   }
 
   /* ---------- przycisk „następny ekran” ---------- */
@@ -300,7 +334,7 @@
   /* ---------- animacje wejścia treści (bez stanu „ukryte na stałe”) ---------- */
   function enterFx(root) {
     if (!CAN) return;
-    var list = $$('.wfl-facts li, .wfx-seven a, .wfx-flip, .wfr-rule, .wfr-chip, .wfx-ticks li, .wfx-area__list li, .wfr-faq .wfr-acc, .wfl-figure, .wfr-photo, .wfr-quote', root);
+    var list = $$('.wfl-facts li, .wfx-seven__b, .wfx-tile, .wfx-term, .wfr-rule, .wfr-chip, .wfx-ticks li, .wfx-area__list li, .wfr-faq .wfr-acc, .wfl-figure, .wfr-photo, .wfr-quote', root);
     list.filter(function (e) { return e.offsetParent; }).slice(0, 24).forEach(function (e, k) {
       e.animate([{ opacity: 0.15, translate: '0 ' + (NJS ? 10 : 18) + 'px' }, { opacity: 1, translate: '0 0' }], { duration: NJS ? 620 : 480, delay: 60 * k, easing: SOFT, fill: 'backwards' });
     });
@@ -377,10 +411,11 @@
     s.el.classList.add('is-vis');
     if (s.cards) { s.k = opt.card != null ? opt.card : (dir > 0 || opt.top ? 0 : s.cards.length - 1); paint(s); }
     fit(s);
+    hubs.forEach(function (H) { if (s.el.contains(H.btns[0])) H.reset(); });
     var end = !(dir > 0 || opt.top);
     s.el.scrollTop = end ? s.el.scrollHeight : 0;
     if (s.cfg.kind === 'deck') s.cards[s.k].scrollTop = end ? s.cards[s.k].scrollHeight : 0;
-    if (opt.target) reach(s, opt.target);
+    if (opt.target && opt.target.offsetParent && !(phone() && hubs.some(function (H) { return H.nodes.some(function (n) { return n.contains(opt.target); }); }))) reach(s, opt.target);
     vids(s, true);
     enterFx(s.cfg.kind === 'deck' ? s.cards[s.k] : s.el);
   }
@@ -423,6 +458,7 @@
     var w = h('div', 'wfx-win ' + SCOPE, '<div class="wfx-win__sheet"><div class="wfx-win__bar"><h3></h3><button type="button" class="wfx-win__x" aria-label="Zamknij">×</button></div><div class="wfx-win__body wfp-text wfl-text"></div></div>');
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', title);
     if (o.color) w.setAttribute('style', o.color);
+    if (o.wide) w.classList.add('is-wide');
     $('h3', w).textContent = title;
     var mark = document.createComment('wfx'), bodyEl = $('.wfx-win__body', w);
     stack = { w: w, o: o, node: node, mark: mark };
@@ -439,6 +475,10 @@
         ft.appendChild(b);
       });
       $('.wfx-win__sheet', w).appendChild(ft);
+    }
+    if (!NJS && !o.cards) {
+      var fc = h('div', 'wfx-win__nav wfx-win__nav--c'), cb = btn('wfd-btn wfd-btn--primary', 'Zamknij');
+      cb.addEventListener('click', function () { closeWin(); }); fc.appendChild(cb); $('.wfx-win__sheet', w).appendChild(fc);
     }
     body.appendChild(w); html.classList.add('wfx-lock'); deck.inert = true; dots.inert = true;
     $('.wfx-win__x', w).addEventListener('click', function () { closeWin(); });
@@ -556,6 +596,21 @@
     if (s.cards) s.cards.forEach(function (c, k) { if (c.contains(t)) opt.card = k; });
     if (t.classList.contains('wfx-card') || t.closest('.wfx-card') && !t.closest('.wfp-cyt')) opt.target = null;
     opt.after = function () {
+      var found = false;
+      hubs.forEach(function (H) {
+        H.nodes.forEach(function (n, k) {
+          if (!n.contains(t)) return;
+          found = true;
+          if (!phone()) { H.setPin(k); flash(t); return; }
+          setTimeout(function () {
+            if (slides[cur] !== s) return;
+            H.open(k);
+            var b = $('.wfx-win__body'); if (b && t !== n) b.scrollTop += t.getBoundingClientRect().top - b.getBoundingClientRect().top - 80;
+            flash(t);
+          }, 30);
+        });
+      });
+      if (found) return;
       var more = t.closest('.wfx-more');
       if (more && !t.offsetParent && opt.card != null) { var b = $('.wfx-open', s.cards[opt.card]); if (b) setTimeout(function () { b.click(); flash(t); }, 30); } else flash(t);
     };
