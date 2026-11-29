@@ -612,3 +612,26 @@ html.wfs-on #wiedza, html.wfs-on #zgloszenie { padding-bottom: 96px; }
 html.wfs-dark .wfs-next { background: rgba(10, 14, 40, .55); color: #fff; border-color: rgba(255, 255, 255, .22);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12); }
 html.wfs-dark .wfs-next:hover, html.wfs-dark .wfs-next:focus-visible { background: linear-gradient(120deg, #8be3ff, #6c8cff 55%, #c084fc); color: #06101e; }
+
+/* ---------- 29.11.2026 (Adam): płyty modułów ---------- */
+/* komputer: bez nazw urządzeń; na niskich oknach treść ciaśniej, żeby „Otwórz moduł” zawsze był widoczny */
+@media (min-width: 768px) and (max-height: 800px) {
+  .wft-dcard__txt { gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  .wft-dcard h3 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
+}
+/* telefon: lżej — bez powolnego powiększania zdjęcia, bez rozmytej poświaty i bez osobnych animacji tekstu */
+@media (max-width: 767px) {
+  html.wfe-on .wft-deck__sticky::before { filter: none; opacity: .5; background: radial-gradient(closest-side, var(--dc, #5b8cff), transparent); transition: none; }
+  html.wfe-on .wft-dcard__img, html.wfe-on .wft-dcard.is-act .wft-dcard__img { transform: none; transition: none; inset: -4% -4% 0; }
+  html.wfe-on .wft-dcard__vis--photo .wft-dcard__img { inset: 8% 6%; }
+  html.wfe-on.wft-js .wft-dcard__txt > * { opacity: 1; transform: none; transition: none; }
+  /* kreseczka między zdjęciem a treścią: zdjęcie zachodzi 2 px pod treść, przejście kończy się pełnym kolorem */
+  html.wfe-on .wft-dcard__vis { margin-bottom: -2px; }
+  html.wfe-on .wft-dcard__vis::after { inset: 0 0 -1px; background: linear-gradient(0deg, rgb(18, 25, 66) 3px, transparent 60%); }
+  html.wfe-on.wft-js .wft-dcard.is-act ~ .wft-dcard .wft-dcard__txt > * { opacity: 0; }                  /* na leżącej płycie bez napisów, jak dotąd */
+  /* stale chodzące animacje: na ukrytych ekranach stoją, pulsujący cień „Pomiń” wyłączony (ciągłe przemalowywanie) */
+  html.wfe-on .wfe-slide:not(.is-vis) *, html.wfe-on .wfe-slide:not(.is-vis) *::before, html.wfe-on .wfe-slide:not(.is-vis) *::after { animation-play-state: paused !important; }
+  html.wfe-on .wft-skip, html.wfe-on .wft-dcard .wft-mod__orb { animation: none !important; }
+  html.wfe-on .wfs-next:not(.is-on) .wfs-next__arr { animation: none; }
+  html.wfe-on .wft-dcard { transition: none !important; will-change: transform, opacity; }
+}

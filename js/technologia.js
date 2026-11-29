@@ -53,8 +53,7 @@
   if (deck) {
     deckSec.style.setProperty('--n', mods.length);
     deck.innerHTML = mods.map(function (m, i) {
-      var v = m.visual, top = [];
-      groupsOf(m).forEach(function (g) { g.items.forEach(function (it) { if (top.length < 4) top.push(it.title.replace(/ zamiast .*/, '')); }); });
+      var v = m.visual;   // 29.11 (Adam): bez nazw urządzeń na płycie — „Otwórz moduł” ma się zawsze mieścić
       var vis = v ? '<span class="wft-dcard__vis' + (v.photo ? ' wft-dcard__vis--photo' : '') + '"><i class="wft-dcard__img" style="' + (v.photo ? 'background-image:url(\'' + v.img + '\')' : bg(v)) + '"></i></span>'
                   : '<span class="wft-dcard__vis"><span class="wft-mod__orb"><i class="fa ' + m.icon + '"></i></span></span>';
       return '<a class="wft-dcard" href="#t/' + m.id + '" style="--c:' + m.color + ';z-index:' + (i + 1) + '">' +
@@ -63,7 +62,6 @@
         '<span class="wft-dcard__txt"><span class="wft-dcard__no">0' + m.no + '</span><h3>' + esc(m.name) + '</h3>' +
         '<span class="wft-dcard__motto">' + esc(m.motto) + '</span>' +
         '<span class="wft-mod__swap"><s>zamiast ' + esc(m.swap.from) + '</s><em aria-hidden="true">→</em><b>' + esc(m.swap.to) + '</b></span>' +
-        '<span class="wft-dcard__chips">' + top.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' +
         '<span class="wft-dcard__open">Otwórz moduł <span aria-hidden="true">→</span></span></span></span></a>';
     }).join('');
     cards = [].slice.call(deck.querySelectorAll('.wft-dcard'));
@@ -86,12 +84,47 @@
   var deckF = 0, deckRaf = 0;
   function deckAnim(to, dur) {
     cancelAnimationFrame(deckRaf);
+    if (phoneDeck()) { deckAnimPhone(to, dur); return; }
     var from = deckF, t0 = performance.now();
     (function f(now) {
       var t = Math.min(1, (now - t0) / dur);
       drawDeckAt(from + (to - from) * ease(t));
       if (t < 1) deckRaf = requestAnimationFrame(f);
     })(t0);
+  }
+  /* Telefon (Adam 29.11.2026): krok talii = gotowa animacja przeglądarki (transform i opacity, liczy ją karta graficzna).
+     Wcześniej co klatkę JS ustawiał style wszystkich płyt i telefon przeliczał je od nowa. Komputer bez zmian. */
+  function phoneDeck() { return SLIDE() && window.innerWidth < 768 && !!Element.prototype.animate; }
+  var deckAnims = [], deckEnd = 0;
+  function placePhone(d) {
+    var H = deckH, C = deckC, s = {};
+    if (d >= 0) {
+      var t = Math.min(d, 1), far = Math.max(0, d - 1);
+      s.y = 34 + (H - C - far * 12 - 34) * t; s.rx = 74 * t; s.z = -far * 90; s.dim = t * 0.35 + far * 0.08;
+    } else {
+      var u = Math.min(-d, 1), fu = Math.max(0, -d - 1);
+      s.y = 34 - 34 * u + fu * 12; s.rx = -74 * u; s.z = -fu * 90; s.dim = u * 0.4 + fu * 0.08;
+    }
+    s.op = Math.abs(d) > 1.5 ? 0 : 1;
+    s.tr = 'perspective(900px) translate3d(0,' + s.y.toFixed(1) + 'px,' + s.z.toFixed(1) + 'px) rotateX(' + s.rx.toFixed(2) + 'deg)';
+    return s;
+  }
+  function deckStop() { clearTimeout(deckEnd); deckAnims.forEach(function (a) { a.cancel(); }); deckAnims = []; }
+  function deckAnimPhone(to, dur) {
+    var from = deckF;
+    deckStop();
+    drawDeckAt(to);
+    var o = { duration: dur, easing: 'cubic-bezier(.22, .8, .3, 1)' };
+    cards.forEach(function (el, i) {
+      var d0 = i - from, d1 = i - to, a = placePhone(d0), b = placePhone(d1);
+      if (!a.op && !b.op) return;
+      el.style.visibility = 'visible';
+      el.style.transformOrigin = d0 + d1 > 0 ? '50% 100%' : '50% 0%';
+      if (d0 + d1 > 0 && Math.min(d0, d1) === 0) el.style.zIndex = 300;        // płyta podnoszona z podłogi (albo na nią kładziona)
+      deckAnims.push(el.animate([{ transform: a.tr, opacity: a.op }, { transform: b.tr, opacity: b.op }], o));
+      try { deckAnims.push(el.animate([{ opacity: a.dim }, { opacity: b.dim }], { duration: dur, easing: o.easing, pseudoElement: '::after' })); } catch (e) {}
+    });
+    deckEnd = setTimeout(function () { deckStop(); drawDeckAt(to); }, dur + 20);
   }
   function drawDeckAt(f) {
     if (!deck || reduce || !cards.length) return;
@@ -118,6 +151,7 @@
         br = 1 - u * 0.4 - farU * 0.08;
         if (farU > 2.5) op = 0;
       }
+      if (Math.abs(d) > 1.5 && phoneDeck()) op = 0;        // telefon: widać płytę aktualną, następną i poprzednią
       el.style.transformOrigin = origin;
       el.style.transform = 'perspective(' + PERS + 'px) translate3d(0,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg)';
       el.style.setProperty('--dim', Math.max(0, 1 - br).toFixed(3));   // przyciemnienie nakładką zamiast filtra (lżejsze dla telefonu)
@@ -402,7 +436,7 @@
       var i = which === 'last' ? s.last : 0;
       s.idx = i; s.lastDir = which === 'last' ? -1 : 1; s.busy = false;
       scrollDir = which === 'last' ? -1 : 1;
-      if (s === deckStep) { cancelAnimationFrame(deckRaf); deckDims(); drawDeckAt(i); }
+      if (s === deckStep) { cancelAnimationFrame(deckRaf); deckStop(); deckDims(); drawDeckAt(i); }
       else { sv.from = sv.to = i; sv.t0 = 0; renderScene(); }
       updateSkip();
     }
