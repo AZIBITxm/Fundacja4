@@ -450,3 +450,7 @@ html.wfx-on .wfs-next:hover, html.wfx-on .wfs-next:focus-visible { background: r
   html:not(.wfx-njs) .wfx-win__nav--c { padding: 10px 26px; }
   html:not(.wfx-njs) .wfx-win__nav--c .wfd-btn { min-height: 46px; font-size: 14px; }
 }
+
+/* Technoferencja: formularz na czystym białym tle, bez poświaty z boku; zdjęcie teczek kadrowane z prawej (Adam 29.11.2026) */
+html:not(.wfx-njs) .wfx-slide.wfx-slide--form { background: #fff; }
+#wfx #dokumentacja .wfl-figure img { object-position: 100% 50%; }

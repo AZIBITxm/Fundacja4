@@ -1,0 +1,18 @@
+/* Strona główna, ekran „Konsultacje” — tylko komputer (Adam 29.11.2026): zwarty kalendarz na środku i tło na całym ekranie.
+   Telefon i tablet (poniżej 1200 px) bez zmian. Działanie ekranów (js/ekrany.js) bez zmian. */
+@media (min-width: 1200px) {
+  #services .wf-help-calcol { flex: 0 0 410px; max-width: 410px; }
+  #services .wf-help-side { flex-basis: 240px; max-width: 240px; }
+  #services.bg-default { background: transparent; }
+  #services .wf-help-cal, #services .wf-help-tile .box-icon-modern { background: #fff; box-shadow: 0 18px 44px rgba(36, 54, 150, .16); }
+  #services .wf-vid { box-shadow: 0 18px 44px rgba(36, 54, 150, .2); }
+  /* wejście linkiem z #services: przeglądarka przewijała kontener ekranów o wysokość menu i pod spodem zostawał pusty pas */
+  .wfe-deck:has(#services) { overflow: clip; }
+  .wfe-deck .wfe-slide:has(#services) {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420' preserveAspectRatio='none'%3E%3Cpath fill='%236689ff' fill-opacity='.2' d='M0 190C260 60 480 70 760 180s560 130 840-40v280H0z'/%3E%3Cpath fill='%233a55c9' fill-opacity='.2' d='M0 280c300-110 560-40 820 20s520 40 780-70v190H0z'/%3E%3Cpath fill='%23243696' fill-opacity='.22' d='M0 350c280-60 620-10 880 10s480 0 720-50v110H0z'/%3E%3C/svg%3E") bottom / 100% 46% no-repeat,
+      radial-gradient(circle at 12% 34%, rgba(102, 137, 255, .24) 0, rgba(102, 137, 255, 0) 30%),
+      radial-gradient(circle at 88% 26%, rgba(139, 120, 240, .2) 0, rgba(139, 120, 240, 0) 32%),
+      linear-gradient(180deg, #fff 0, #eef2ff 45%, #dfe7ff 100%);
+  }
+}
