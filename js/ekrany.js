@@ -257,12 +257,13 @@
       tDir = dy > 0 ? 1 : -1;
       var s = slides[cur];
       tMode = anim || s.step || !canScroll(s, tDir) ? 'edge' : 'native';
+      if (anim) tDone = true;                           // ruch zaczety w trakcie animacji pomijamy (telefon, 29.11) - nic nie wykonuje sie z opoznieniem
       if (tMode === 'native') return;                   // przewija przeglądarka, w obrębie ekranu
     }
     if (e.cancelable) e.preventDefault();
     if (!tDone && tDir * dy > 30) {
       tDone = true;
-      if (anim) queued = tDir; else edge(tDir);
+      if (!anim) edge(tDir);
     }
   }, { passive: false, capture: true });
   window.addEventListener('touchend', function () { tMode = ''; }, { passive: true });
