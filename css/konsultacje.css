@@ -10,7 +10,8 @@
   #services .wf-vid:hover, #services .wf-help-cal:hover, #services .wf-help-tile .box-icon-modern:hover { border-color: #3a55c9; box-shadow: 0 14px 44px rgba(102, 137, 255, .5), 0 6px 18px rgba(31, 42, 68, .24); }
   #services .wf-vid .video-framed { border: 0; box-shadow: none; }
 
-  #services .wf-help-cal { min-height: 490px; }
+  #services .wf-help-cal { min-height: 0; }
+  #services .wf-vid { min-height: 0; }
   #services .wf-help-cal .box-icon-modern-inner { display: flex; flex: 1 1 auto; width: 100%; height: 100%; align-items: stretch; }
   #services .wfb-mini.is-split { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 28px; width: 100%; }
   #services .is-split .wfk-cal { display: flex; flex-direction: column; min-width: 0; }
@@ -19,8 +20,8 @@
   #services .is-split .wfb-mini-nav button { width: 36px; height: 36px; }
   #services .is-split .wfb-mini-week span { padding-bottom: 6px; font-size: 12px; }
   #services .wf-help-row { flex-wrap: nowrap; }
-  /* miejsce zawsze na 6 tygodni — okno nie skacze przy zmianie miesiąca */
-  #services .is-split .wfb-mini-grid-wrap { aspect-ratio: 7 / 6; flex: none; }
+  /* okno tak wysokie jak kalendarz (5 tygodni; w miesiącach z 6 tygodniami rośnie o jeden rząd) */
+  #services .is-split .wfb-mini-grid-wrap { flex: none; }
   #services .is-split .wfb-mini-week, #services .is-split .wfb-mini-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   #services .is-split .wfb-mini-grid { align-content: start; }
   #services .is-split .wfb-mini-day { min-width: 0; min-height: 0; }
