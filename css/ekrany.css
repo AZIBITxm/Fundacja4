@@ -1,0 +1,56 @@
+/* Strona jako osobne ekrany (Adam 29.11.2026). Logika: js/ekrany.js. Działa tylko z klasą html.wfe-on (bez JS — zwykła strona). */
+
+html.wfe-on, html.wfe-on body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.wfe-on body { background: #fff; }
+
+/* menu nad ekranami */
+html.wfe-on .page-header { position: fixed; top: 0; left: 0; right: 0; z-index: 60; }
+html.wfe-on .rd-navbar.wfe-solid .rd-navbar-main-outer { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* kontener i ekrany */
+.wfe-deck { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #fff; }
+.wfe-slide {
+  position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  visibility: hidden; z-index: 1; background: inherit; contain: paint;
+}
+.wfe-slide:not(.is-vis) { transform: translate3d(0, 100%, 0); pointer-events: none; }
+.wfe-slide:not(.is-vis) * { visibility: hidden !important; }   /* np. płyty talii mają „visible” ustawione na sobie */
+.wfe-slide.is-vis { visibility: visible; }
+.wfe-slide.is-top { z-index: 2; }
+html.wfe-moving .wfe-slide.is-vis { will-change: transform, opacity; }
+.wfe-in { position: relative; display: flex; flex-direction: column; min-height: 100%; padding-top: var(--wfe-nav, 77px); box-sizing: border-box; }
+.wfe-in > * { flex: 0 0 auto; width: 100%; max-width: none; }
+.wfe-slide--top .wfe-in { padding-top: 0; }
+.wfe-slide--center .wfe-in { justify-content: center; }
+.wfe-slide--fill .wfe-in { height: 100%; }
+.wfe-slide--fill .wfe-in > * { flex: 1 1 auto; min-height: 0; }
+
+/* wjazdy treści przy wejściu na ekran (zamiast WOW, który liczy przewijanie strony) */
+.wfe-wow:not(.wfe-in-view) { visibility: hidden; }
+
+/* ---------- strona główna ---------- */
+html.wfe-on .wfe-slide--top .swiper-slider { height: auto; }
+html.wfe-on #services.section-first { padding-top: 18px; }
+html.wfe-on .wfe-slide #about { min-height: 0; }
+
+/* ---------- Technologia (ciemne ekrany) ---------- */
+html.wfe-on body:has(.wfe-deck--dark) { background: #060a1c; }
+.wfe-deck--dark { background: #060a1c; }
+/* każdy ekran ma własne, nieprzezroczyste tło — przy zmianie ekranu treści nie nachodzą na siebie */
+.wfe-deck--dark .wfe-slide { background: radial-gradient(1100px 560px at 82% 0%, rgba(40, 60, 170, .28) 0, rgba(16, 26, 82, 0) 60%), radial-gradient(900px 520px at 0% 100%, rgba(120, 70, 220, .16) 0, rgba(16, 26, 82, 0) 60%), linear-gradient(180deg, #070b20, #0b1233); }
+/* sceny krokowe wypełniają ekran zamiast długiego toru przewijania */
+html.wfe-on .wfe-slide .wft-scene { height: 100%; }
+html.wfe-on .wfe-slide .wft-scene__sticky { position: relative; top: 0; height: 100%; }
+html.wfe-on .wfe-slide .wft-deck { padding-top: 0; display: flex; flex-direction: column; }
+html.wfe-on .wfe-slide .wft-deck__track { height: 100%; flex: 1 1 auto; }
+html.wfe-on .wfe-slide .wft-deck__sticky { position: relative; top: 0; height: 100%; }
+html.wfe-on .wfe-dhead { padding: 0 0 30px; overflow: hidden; }
+html.wfe-on .wfe-dhead .wft-deck__head { margin-top: 40px; }
+html.wfe-on .wfe-slide .wft-band { margin-top: 0; }
+/* „Pomiń” w scenie/talii: w trybie ekranów niżej, nad dolną krawędzią */
+html.wfe-on .wfe-slide .wft-skip--down { bottom: max(28px, 5vh); }
+html.wfe-on .wfe-slide .wft-skip--up { top: 18px; }
+
+/* ekran ze stopką: tło stopki na całym ekranie, stopka na środku */
+.wfe-slide.wfe-slide--foot { background: #070c24; }
+.wfe-slide--foot .wfe-in { justify-content: center; }

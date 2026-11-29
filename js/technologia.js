@@ -79,7 +79,25 @@
     if (!r) r = deckTrack().getBoundingClientRect();
     if (!deckH) deckDims();
     var total = Math.max(1, r.height - window.innerHeight);
-    var prog = clamp(-r.top / total, 0, 1), n = cards.length, f = prog * (n - 1);
+    var prog = clamp(-r.top / total, 0, 1);
+    drawDeckAt(prog * (cards.length - 1));
+  }
+  // 29.11 (ekrany, js/ekrany.js): talia rysowana z kroku f (0…n-1), bez toru przewijania
+  var deckF = 0, deckRaf = 0;
+  function deckAnim(to, dur) {
+    cancelAnimationFrame(deckRaf);
+    var from = deckF, t0 = performance.now();
+    (function f(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      drawDeckAt(from + (to - from) * ease(t));
+      if (t < 1) deckRaf = requestAnimationFrame(f);
+    })(t0);
+  }
+  function drawDeckAt(f) {
+    if (!deck || reduce || !cards.length) return;
+    if (!deckH) deckDims();
+    deckF = f;
+    var n = cards.length, prog = n > 1 ? f / (n - 1) : 0;
     // Efekt 3D (Adam 28.11.2026): czekające płyty leżą płasko „na podłodze”, aktualna stoi pionowo,
     // przewinięte kładą się płasko „pod sufitem”. Przy kroku kolejna podnosi się z podłogi, a poprzednia kładzie u góry.
     var H = deckH, C = deckC, TOP = window.innerWidth < 768 ? 34 : 46;
@@ -285,7 +303,7 @@
       ticking = false;
       var vh = window.innerHeight, dr = deck && cards.length ? deckTrack().getBoundingClientRect() : null, tops = readFill();
       drawScene();
-      if (dr && dr.bottom > -vh * 0.25 && dr.top < vh * 1.25) drawDeck(dr);
+      if (dr && !SLIDE() && dr.bottom > -vh * 0.25 && dr.top < vh * 1.25) drawDeck(dr);
       drawFill(tops);
     });
   }
@@ -321,10 +339,15 @@
       for (var k = 1; k <= S.last; k++) if (Math.abs(S.pos(k) - y) < Math.abs(S.pos(best) - y)) best = k;
       return best;
     };
-    S.before = function () { return window.pageYOffset < S.pos(0) - 3; };   // między początkiem sekcji a pierwszym krokiem
+    S.before = function () { return !SLIDE() && window.pageYOffset < S.pos(0) - 3; };   // między początkiem sekcji a pierwszym krokiem
     S.step = function (dir) { S.go(!S.busy && S.before() ? (dir > 0 ? Math.min(1, S.last) : 0) : S.idx + dir); };
     S.go = function (i, d) {
       S.idx = clamp(i, 0, S.last); S.busy = true;
+      if (SLIDE()) {                                          // ekrany: krok = animacja stanu sceny/talii, strona stoi
+        clearTimeout(S._t); S._t = setTimeout(function () { S.busy = false; }, (d || dur) * 0.8);
+        if (S === deckStep) deckAnim(S.idx, d || dur); else drawScene();
+        updateSkip(); return;
+      }
       html.style.overflow = '';                              // nigdy nie zostawiamy zablokowanej strony
       clearTimeout(S._t); S._t = setTimeout(function () { S.busy = false; }, (d || dur) + 150);   // zapas, gdy animację przejmie inna
       animScroll(S.pos(S.idx), d || dur, function () { S.busy = false; });
@@ -355,7 +378,8 @@
     deckStep = makeStepper(deckTrack(), cards.map(function (_, i) { return i / (cards.length - 1); }), 650);
     steppers.push(deckStep);
   }
-  function activeStepper() { if (html.classList.contains('wft-lock')) return null; for (var i = 0; i < steppers.length; i++) if (steppers[i].inRange()) return steppers[i]; return null; }
+  function SLIDE() { return html.classList.contains('wfe-on'); }   // 29.11: strona jako osobne ekrany (js/ekrany.js)
+  function activeStepper() { if (SLIDE() || html.classList.contains('wft-lock')) return null; for (var i = 0; i < steppers.length; i++) if (steppers[i].inRange()) return steppers[i]; return null; }
   function atExit(s, dir) {
     if (s === sceneStep && dir < 0) return (s.idx >> 1) === 0 || s.before();   // w górę z pierwszej zamiany = wyjście
     return (dir < 0 && (s.idx === 0 || s.before())) || (dir > 0 && s.idx === s.last && !s.before());
@@ -364,8 +388,26 @@
   // 29.11 (Adam): przewijanie moduł po module (js/sekcje.js) — sceny krokowe są modułami; sekcje.js przejmuje ruch na wyjściu
   window.WFT = {
     steppers: steppers.map(function (s) { return { track: s.track, pos: s.pos, last: s.last, set: function (i) { s.idx = i; s.lastDir = i ? -1 : 1; } }; }),
-    handles: function (dir) { var s = activeStepper(); return !!s && (s.busy || !atExit(s, dir)); }
+    handles: function (dir) { var s = activeStepper(); return !!s && (s.busy || !atExit(s, dir)); },
+    // 29.11 — dla js/ekrany.js: krok w scenie (false = koniec, czas na następny ekran) i ustawienie przy wejściu na ekran
+    step: function (track, dir) {
+      var s = stepperOf(track); if (!s) return false;
+      scrollDir = dir; updateSkip();
+      if (s.busy) return true;
+      if (atExit(s, dir)) return false;
+      s.step(dir); return true;
+    },
+    enter: function (track, which) {
+      var s = stepperOf(track); if (!s) return;
+      var i = which === 'last' ? s.last : 0;
+      s.idx = i; s.lastDir = which === 'last' ? -1 : 1; s.busy = false;
+      scrollDir = which === 'last' ? -1 : 1;
+      if (s === deckStep) { cancelAnimationFrame(deckRaf); deckDims(); drawDeckAt(i); }
+      else { sv.from = sv.to = i; sv.t0 = 0; renderScene(); }
+      updateSkip();
+    }
   };
+  function stepperOf(track) { for (var i = 0; i < steppers.length; i++) if (steppers[i].track === track) return steppers[i]; return null; }
 
   // wjazd do sekcji rozpędem / przeciągnięciem paska → zatrzymaj i ustaw na kroku od strony wejścia
   var lastY = window.pageYOffset;
@@ -405,6 +447,7 @@
   });
   function skip(s, dir) {
     // 29.11: „Pomiń” = przejście do następnej / poprzedniej sekcji tym samym mechanizmem co przewijanie modułów (równo na granicy)
+    if (SLIDE() && window.WFE) { window.WFE.go(dir); return; }
     if (window.WFS && window.WFS.leave(s.track, dir)) return;
     var r = s.track.getBoundingClientRect(), top = r.top + window.pageYOffset;
     // 29.11: równo — w dół następna treść zaczyna się tuż pod przypiętym menu, w górę poprzednia kończy się na dole ekranu
@@ -419,6 +462,7 @@
     steppers.forEach(function (s) {
       if (!s.sticky) return;
       var r = s.track.getBoundingClientRect(), on = r.top <= 2 && r.bottom >= window.innerHeight - 2 && !html.classList.contains('wft-lock');
+      if (SLIDE()) on = !!s.track.closest('.wfe-slide.is-vis') && !html.classList.contains('wft-lock');
       s.sticky.classList.toggle('wft-skip-on', on);
       s.sticky.setAttribute('data-dir', scrollDir > 0 ? 'down' : 'up');
     });
@@ -465,9 +509,9 @@
     e.preventDefault(); scrollDir = dir; updateSkip(); s.step(dir);
   });
 
-  window.addEventListener('resize', function () { if (deck && cards.length) deckDims(); rows.forEach(function (r) { r._w = 0; }); onScroll(); });
+  window.addEventListener('resize', function () { if (deck && cards.length) { deckDims(); if (SLIDE()) drawDeckAt(deckF); } rows.forEach(function (r) { r._w = 0; }); onScroll(); });
   drawScene(); drawDeck(); drawFill();
-  window.addEventListener('load', function () { if (deck && cards.length) { deckDims(); drawDeck(); } });
+  window.addEventListener('load', function () { if (deck && cards.length) { deckDims(); if (SLIDE()) drawDeckAt(deckF); else drawDeck(); } });
 
   /* ---------- 4. okna ---------- */
   var layer = root.querySelector('[data-layer]');
