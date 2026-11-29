@@ -1,26 +1,32 @@
-/* Strona główna, ekran „Konsultacje” — tylko komputer (Adam 29.11.2026): w oknie kalendarza z lewej duży kalendarz, z prawej przycisk i napisy;
-   w tle powoli płynące kolorowe poświaty. Telefon i tablet (poniżej 1200 px) bez zmian. Układ okna: js/konsultacje.js. */
-.wfk-bg { display: none; }
+/* Strona główna, ekran „Konsultacje” — tylko komputer (Adam 29.11.2026): z lewej szeroki kalendarz z kwadratowymi polami, z prawej od góry przycisk i napisy;
+   niebieskie ramki i cienie jak w kółeczku konsultanta, tło białe. Telefon i tablet (poniżej 1200 px) bez zmian. Układ okna: js/konsultacje.js. */
 @media (min-width: 1200px) {
-  #services > .container { max-width: min(1390px, 97vw); }
-  #services .wf-help-calcol { flex: 0 1 730px; max-width: 730px; }
+  #services > .container { max-width: min(1470px, 97vw); }
+  #services .wf-help-calcol { flex: 0 1 830px; max-width: 830px; }
   #services .wf-help-side { flex-basis: 230px; max-width: 230px; }
-  #services.bg-default { background: transparent; }
-  #services .wf-help-cal, #services .wf-help-tile .box-icon-modern { background: #fff; box-shadow: 0 18px 44px rgba(36, 54, 150, .14); }
-  #services .wf-vid { box-shadow: 0 18px 44px rgba(36, 54, 150, .18); }
 
-  #services .wf-help-cal { min-height: 478px; }
+  /* ramki i cienie: film, kalendarz, dwa kafelki */
+  #services .wf-vid, #services .wf-help-cal, #services .wf-help-tile .box-icon-modern { border: 3px solid #6689ff; box-sizing: border-box; background-color: #fff; box-shadow: 0 10px 34px rgba(102, 137, 255, .38), 0 4px 14px rgba(31, 42, 68, .2); transition: box-shadow .3s ease, border-color .3s ease; }
+  #services .wf-vid:hover, #services .wf-help-cal:hover, #services .wf-help-tile .box-icon-modern:hover { border-color: #3a55c9; box-shadow: 0 14px 44px rgba(102, 137, 255, .5), 0 6px 18px rgba(31, 42, 68, .24); }
+  #services .wf-vid .video-framed { border: 0; box-shadow: none; }
+
+  #services .wf-help-cal { min-height: 490px; }
   #services .wf-help-cal .box-icon-modern-inner { display: flex; flex: 1 1 auto; width: 100%; height: 100%; align-items: stretch; }
-  #services .wfb-mini.is-split { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 218px; gap: 28px; width: 100%; }
+  #services .wfb-mini.is-split { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 28px; width: 100%; }
   #services .is-split .wfk-cal { display: flex; flex-direction: column; min-width: 0; }
+  #services .is-split .wfb-mini-head { margin-bottom: 8px; }
   #services .is-split .wfb-mini-month { font-size: 18px; }
   #services .is-split .wfb-mini-nav button { width: 36px; height: 36px; }
-  #services .is-split .wfb-mini-week span { padding-bottom: 8px; font-size: 12px; }
-  #services .is-split .wfb-mini-grid-wrap { flex: 1 1 auto; display: grid; }
-  #services .is-split .wfb-mini-grid { grid-auto-rows: 1fr; }
-  #services .wf-help-cal .is-split .wfb-mini-day { height: auto; min-height: 42px; font-size: 16px; }
-  #services .is-split .wfb-mini-day.is-free::after { left: 12px; right: 12px; bottom: 8px; height: 3px; }
-  #services .is-split .wfk-info { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-left: 28px; border-left: 1px solid #e3e6ee; }
+  #services .is-split .wfb-mini-week span { padding-bottom: 6px; font-size: 12px; }
+  #services .wf-help-row { flex-wrap: nowrap; }
+  /* miejsce zawsze na 6 tygodni — okno nie skacze przy zmianie miesiąca */
+  #services .is-split .wfb-mini-grid-wrap { aspect-ratio: 7 / 6; flex: none; }
+  #services .is-split .wfb-mini-week, #services .is-split .wfb-mini-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #services .is-split .wfb-mini-grid { align-content: start; }
+  #services .is-split .wfb-mini-day { min-width: 0; min-height: 0; }
+  #services .wf-help-cal .is-split .wfb-mini-day { height: auto; aspect-ratio: 1; font-size: 17px; }
+  #services .is-split .wfb-mini-day.is-free::after { left: 14px; right: 14px; bottom: 9px; height: 3px; }
+  #services .is-split .wfk-info { display: flex; flex-direction: column; justify-content: flex-start; gap: 22px; padding: 6px 0 0 28px; border-left: 1px solid #dbe3ff; }
   #services .is-split .wfk-info > * { margin: 0 !important; }
   #services .is-split .wfb-mini-label { font-size: 12px; }
   #services .is-split .wfb-mini-btn.button { width: 100%; padding: 18px 8px; }
@@ -30,18 +36,10 @@
 
   /* wejście linkiem z #services: przeglądarka przewijała kontener ekranów o wysokość menu i pod spodem zostawał pusty pas */
   .wfe-deck:has(#services) { overflow: clip; }
-  .wfe-slide:has(#services) > .wfe-in { z-index: 1; }
-  .wfk-bg { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: linear-gradient(120deg, #f7f9ff, #fff 45%, #fbf7ff); }
-  .wfk-bg i { position: absolute; width: 62vw; height: 62vw; border-radius: 50%; }
-  .wfk-bg i:nth-child(1) { left: -22vw; top: -26vw; background: radial-gradient(closest-side, rgba(102, 137, 255, .38), rgba(102, 137, 255, 0)); }
-  .wfk-bg i:nth-child(2) { right: -24vw; top: -18vw; background: radial-gradient(closest-side, rgba(168, 120, 250, .3), rgba(168, 120, 250, 0)); }
-  .wfk-bg i:nth-child(3) { left: 18vw; bottom: -42vw; background: radial-gradient(closest-side, rgba(72, 200, 240, .3), rgba(72, 200, 240, 0)); }
-  .wfk-bg i:nth-child(4) { right: -16vw; bottom: -36vw; background: radial-gradient(closest-side, rgba(255, 140, 190, .22), rgba(255, 140, 190, 0)); }
 }
-@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
-  .wfe-slide.is-vis .wfk-bg i { animation: wfkFloat 22s ease-in-out infinite alternate; }
-  .wfe-slide.is-vis .wfk-bg i:nth-child(2) { animation-duration: 27s; animation-direction: alternate-reverse; }
-  .wfe-slide.is-vis .wfk-bg i:nth-child(3) { animation-duration: 19s; }
-  .wfe-slide.is-vis .wfk-bg i:nth-child(4) { animation-duration: 24s; animation-direction: alternate-reverse; }
+@media (min-width: 1200px) and (max-width: 1439px) {
+  #services .wf-help-vidcol { flex-basis: 330px; max-width: 330px; }
+  #services .wf-help-side { flex-basis: 200px; max-width: 200px; }
+  #services .wfb-mini.is-split { grid-template-columns: minmax(0, 1fr) 210px; gap: 20px; }
+  #services .is-split .wfk-info { padding-left: 20px; }
 }
-@keyframes wfkFloat { from { transform: translate3d(-3vw, -2vw, 0); } to { transform: translate3d(14vw, 7vw, 0); } }

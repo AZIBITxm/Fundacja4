@@ -23,9 +23,4 @@
   }
   apply();
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
-  var slide = mini.closest('.wfe-slide');
-  if (slide) {
-    var bg = document.createElement('div'); bg.className = 'wfk-bg'; bg.setAttribute('aria-hidden', 'true');
-    bg.innerHTML = '<i></i><i></i><i></i><i></i>'; slide.appendChild(bg);
-  }
 })();
