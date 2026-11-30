@@ -98,17 +98,37 @@
   /* ---------- ekrany: Technoferencja ---------- */
   // Zestaw „wybierz → zobacz opis”: komputer — najechanie pokazuje, kliknięcie zatrzymuje; telefon — okno
   var hubs = [];
-  function hub(btns, nodes, titles) {
-    var H = { btns: btns, nodes: nodes, pin: -1, on: 0 }, timer = 0;
+  function hub(btns, nodes, titles, fold) {
+    var H = { btns: btns, nodes: nodes, pin: -1, on: 0, fold: fold }, timer = 0;
+    // telefon, „Dołącz”: opis rozwija się pod przyciskiem; drugie dotknięcie zwija, otwarty jest jeden
+    var homes = nodes.map(function (n) { return n.parentNode; }), opened = -1;
+    H.close = function () {
+      if (opened < 0) return;
+      var i = opened; opened = -1; btns[i].classList.remove('is-open'); btns[i].setAttribute('aria-expanded', 'false');
+      nodes[i].getAnimations && nodes[i].getAnimations().forEach(function (a) { a.cancel(); });
+      nodes[i].classList.remove('is-folded');
+      homes[i].insertBefore(nodes[i], nodes[i + 1] || null);
+      setTimeout(updNext, 0);
+    };
+    H.unfold = function (i) {
+      if (opened === i) { H.close(); return; }
+      H.close(); opened = i;
+      var b = btns[i], n = nodes[i];
+      b.classList.add('is-open'); b.setAttribute('aria-expanded', 'true');
+      b.parentNode.insertBefore(n, b.nextSibling); n.classList.add('is-folded');
+      if (CAN) { n.style.overflow = 'hidden'; var an = n.animate([{ height: '0px', opacity: 0 }, { height: n.offsetHeight + 'px', opacity: 1 }], { duration: 300, easing: SOFT }); an.onfinish = an.oncancel = function () { n.style.overflow = ''; updNext(); }; }
+      var sl = slides.filter(function (s) { return s.el.contains(b); })[0];
+      if (sl) setTimeout(function () { var r = n.getBoundingClientRect(), lim = window.innerHeight - 84; if (opened === i && r.bottom > lim) sl.el.scrollBy({ top: Math.min(r.bottom - lim, b.getBoundingClientRect().top - navH() - 12), behavior: 'smooth' }); updNext(); }, 320);
+    };
     H.show = function (i) {
       var ch = H.on !== i; H.on = i;
       btns.forEach(function (b, k) { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
       nodes.forEach(function (n, k) { n.classList.toggle('is-on', k === i); });
       if (ch && CAN && !phone()) { nodes[i].animate([{ opacity: 0.1, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: SOFT }); charts(nodes[i]); }
     };
-    H.open = function (i) { win(titles[i], nodes[i], { origin: btns[i] }); };
+    H.open = function (i) { if (fold) { H.unfold(i); return; } win(titles[i], nodes[i], { origin: btns[i] }); };
     H.setPin = function (i) { H.pin = i; btns.forEach(function (b, k) { b.classList.toggle('is-pin', k === i); }); if (i >= 0) H.show(i); };
-    H.reset = function () { H.setPin(-1); H.show(0); };
+    H.reset = function () { H.close(); H.setPin(-1); H.show(0); };
     btns.forEach(function (b, i) {
       // krótka zwłoka: przejazd myszką do tekstu nie przełącza opisu po drodze
       b.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse' || H.pin >= 0) return; clearTimeout(timer); timer = setTimeout(function () { if (H.pin < 0) H.show(i); }, 90); });
@@ -242,7 +262,7 @@
       var d = i - P.on; P.on = i;
       pages.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.setAttribute('aria-hidden', String(k !== i)); });
       bs.forEach(function (b, k) { b.classList.toggle('is-on', k === i); b.setAttribute('aria-selected', String(k === i)); });
-      if (d && CAN) { pages[i].animate([{ opacity: 0.1, translate: (d > 0 ? 70 : -70) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, easing: SOFT }); charts(pages[i]); }
+      if (d && CAN) { pages[i].animate([{ opacity: 0.1, translate: (d > 0 ? 70 : -70) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, easing: SOFT }); charts(pages[i]); if (phone()) balls(pages[i]); }
     };
     var x = null, y = 0;
     box.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
@@ -281,7 +301,7 @@
       put(s, ic, $('h3', li), $('p', li)); fb.push(b); fn.push(s); list.appendChild(b); ph.appendChild(s);
     });
     var head = $('.wfd-head', ap);
-    hub(fb, fn, fb.map(function (b) { return b.textContent; }));
+    hub(fb, fn, fb.map(function (b) { return b.textContent; }), true);
     get.insertBefore(photo(h('i', 'wfj-img'), 6), get.firstChild);
     $('.wfd-qr', get).appendChild(h('i', 'wfj-scan'));
     put(grid, list, ph, get);
@@ -299,7 +319,7 @@
       put(box, h3, $('ol, ul', st)); kb.push(b); ring.appendChild(b); stage.appendChild(box);
     });
     ring.setAttribute('role', 'group'); ring.setAttribute('aria-label', 'Kroki');
-    hub(kb, [].slice.call(stage.children), kb.map(function (b) { return $('em', b).textContent; }));
+    hub(kb, [].slice.call(stage.children), kb.map(function (b) { return $('em', b).textContent; }), true);
     var more = $('.wfd-more', kr);
     if (sum) more.insertBefore(h('span', 'wfj-sum', 'Razem około ' + sum + ' minut '), more.firstChild);
     $('.wfd-steps', kr).remove();
@@ -423,11 +443,21 @@
   /* ---------- animacje wejścia treści (bez stanu „ukryte na stałe”) ---------- */
   function enterFx(root) {
     if (!CAN) return;
+    if (JOIN && phone()) balls(root);
     var list = $$('.wfl-facts li, .wfj-card, .wfj-feat, .wfd-flow li, .wfx-seven__b, .wfx-tile, .wfx-term, .wfr-rule, .wfr-chip, .wfx-ticks li, .wfx-area__list li, .wfr-faq .wfr-acc, .wfl-figure, .wfr-photo, .wfr-quote', root);
+    if (JOIN && phone()) list = list.filter(function (e) { return !e.classList.contains('wfx-seven__b'); });
     list.filter(function (e) { return e.offsetParent; }).slice(0, 24).forEach(function (e, k) {
       e.animate([{ opacity: 0.15, translate: '0 ' + (NJS ? 10 : 18) + 'px' }, { opacity: 1, translate: '0 0' }], { duration: NJS ? 620 : 480, delay: 60 * k, easing: SOFT, fill: 'backwards' });
     });
     charts(root);
+  }
+  // „Dołącz”, telefon: kuleczki 1–6 wjeżdżają po kolei, od góry do dołu, każda ze swoim napisem
+  function balls(root) {
+    $$('.wfx-seven__b', root).forEach(function (b, k) {
+      var t = 180 + k * 190, o = { duration: 520, delay: t, easing: 'cubic-bezier(.2, 1.3, .4, 1)', fill: 'backwards' };
+      var s = b.firstElementChild; s.animate([{ opacity: 0, transform: 'translateY(-46px) scale(.3)' }, { opacity: 1, transform: 'none' }], o);
+      [].slice.call(b.children, 1).forEach(function (x) { x.animate([{ opacity: 0, transform: 'translateX(26px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: t + 130, easing: SOFT, fill: 'backwards' }); });
+    });
   }
   function charts(root) {
     if (!CAN) return;
@@ -751,6 +781,7 @@
     rT = setTimeout(function () {
       // klawiatura ekranowa na telefonie zmienia wysokość — w trakcie pisania nic nie przestawiamy
       if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && phone()) return;
+      if (!phone()) hubs.forEach(function (H) { H.close(); });
       navState(cur); fit(slides[cur]); updNext();
     }, 140);
   });

@@ -8,6 +8,9 @@
   /* ramki i cienie: film, kalendarz, dwa kafelki */
   #services .wf-vid, #services .wf-help-cal, #services .wf-help-tile .box-icon-modern { border: 3px solid #6689ff; box-sizing: border-box; background-color: #fff; box-shadow: 0 10px 34px rgba(102, 137, 255, .38), 0 4px 14px rgba(31, 42, 68, .2); transition: box-shadow .3s ease, border-color .3s ease; }
   #services .wf-vid:hover, #services .wf-help-cal:hover, #services .wf-help-tile .box-icon-modern:hover { border-color: #3a55c9; box-shadow: 0 14px 44px rgba(102, 137, 255, .5), 0 6px 18px rgba(31, 42, 68, .24); }
+  /* zaokrąglone narożniki (Adam 30.11.2026) */
+  #services .wf-vid, #services .wf-help-cal, #services .wf-help-tile .box-icon-modern { border-radius: 24px; overflow: hidden; }
+  #services .wf-help-tile .box-icon-modern::before, #services .wf-help-cal::before { border-radius: inherit; }
   #services .wf-vid .video-framed { border: 0; box-shadow: none; }
 
   #services .wf-help-cal { min-height: 0; }
