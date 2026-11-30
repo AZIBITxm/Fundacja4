@@ -129,10 +129,22 @@ window.WFT_DATA = (function () {
               '<div class="wft-src"><p>Źródła</p><ol><li id="zr-eink-1">Benedetto S. i in. (2013). Porównanie czytania na LCD, E Ink i papierze. <a href="https://pubmed.ncbi.nlm.nih.gov/24386252/" target="_blank" rel="noopener">PubMed 24386252</a></li></ol></div>'
           },
           {
-            id: 'narzedzia', type: 'artykul', group: 'Poradniki', icon: 'fa-lightbulb-o', todo: true,
+            id: 'narzedzia', type: 'artykul', group: 'Poradniki', icon: 'fa-lightbulb-o',
             title: 'Cyfrowe narzędzia do nauki',
             sub: 'Aplikacje i urządzenia wspierające zapamiętywanie, organizację wiedzy i samodzielną naukę.',
-            body: '<p>Aplikacje do powtórek (fiszki), porządkowania notatek i planowania nauki mogą pomóc dziecku uczyć się samodzielnie i regularnie. Pokażemy, które narzędzia rzeczywiście wspierają zapamiętywanie, a które tylko zajmują czas przed ekranem.</p>'
+            body:
+              '<p class="wft-lead">Dobre narzędzie do nauki nie musi być efektowne. Ma pomagać przypominać sobie wiedzę i wracać do niej regularnie, a nie zajmować czas przed ekranem.</p>' +
+              '<h3><span>1</span>Problem</h3><p>Najczęstsze sposoby uczenia się, czyli wielokrotne czytanie i zakreślanie, dają poczucie, że „wszystko umiem”, ale wiedza szybko ulatuje. Do tego wiele aplikacji „edukacyjnych” bardziej przypomina gry niż naukę.</p>' +
+              '<h3><span>2</span>Co mówią badania?</h3><p>Duży przegląd badań nad technikami uczenia się (Dunlosky i in., 2013) wysoko ocenił tylko dwie z dziesięciu: <strong>samodzielne sprawdzanie się</strong> (przypominanie sobie odpowiedzi, np. z fiszek) i <strong>powtórki rozłożone w czasie</strong> zamiast nauki „na ostatnią chwilę”. Czytanie od nowa, streszczanie i zakreślanie wypadły słabo.<a class="wft-cite" href="#zr-narz-1">[1]</a></p>' +
+              '<h3><span>3</span>Jakie narzędzia to wspierają?</h3><ul>' +
+              '<li><strong>Fiszki z powtórkami</strong> (np. Anki, darmowe na komputer i Androida, płatne na iPhone’a, albo Quizlet): program sam pilnuje, kiedy wrócić do danego pytania.</li>' +
+              '<li><strong>Kalendarz lub planer nauki</strong>: krótkie sesje rozłożone na kilka dni przed sprawdzianem.</li>' +
+              '<li><strong>Minutnik</strong> (np. 25 minut nauki i 5 minut przerwy) z telefonem odłożonym na ten czas.</li>' +
+              '<li><strong>Notatki odręczne</strong> w zeszycie albo na tablecie E Ink: pisanie własnymi słowami zmusza do przemyślenia materiału.</li></ul>' +
+              '<h3><span>4</span>Jak to robić w praktyce?</h3><ol class="wft-steps"><li>Po lekcji zapisz 3–5 pytań do tematu (na fiszkach lub w zeszycie).</li><li>Następnego dnia odpowiedz na nie bez zaglądania do notatek, a dopiero potem sprawdź.</li><li>Wracaj do pytań po kilku dniach i po tygodniu, częściej do tych, które sprawiają trudność.</li><li>Przed sprawdzianem rozwiąż próbny test zamiast czytać wszystko jeszcze raz.</li></ol>' +
+              '<h3><span>5</span>Korzyści dla dziecka</h3><ul><li>Wiedza zostaje na dłużej, a nauka przed sprawdzianem jest krótsza i spokojniejsza.</li><li>Dziecko widzi, czego naprawdę nie umie, zamiast tylko czuć, że „coś tam kojarzy”.</li><li>Uczy się samodzielności i planowania.</li></ul>' +
+              '<h3><span>6</span>Na co uważać?</h3><ul><li>Aplikacje z punktami, seriami i powiadomieniami mogą motywować, ale też wciągać jak gra. Liczy się nauka, a nie liczba zdobytych punktów.</li><li>Gotowe zestawy fiszek z internetu mogą zawierać błędy. Najlepiej działają fiszki zrobione samodzielnie.</li><li>Nauka na telefonie łatwo zamienia się w przeglądanie innych aplikacji. Do nauki lepiej sprawdza się komputer, tablet E Ink albo zwykły papier.</li></ul>' +
+              '<div class="wft-src"><p>Źródła</p><ol><li><span id="zr-narz-1"></span>Dunlosky J. i in. (2013). Improving Students’ Learning With Effective Learning Techniques. <a href="https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html" target="_blank" rel="noopener">Association for Psychological Science</a></li></ol></div>'
           },
           {
             id: 'tablet-e-ink', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-tablet', visual: crop.reader,
@@ -149,10 +161,25 @@ window.WFT_DATA = (function () {
             ]
           },
           {
-            id: 'e-podreczniki', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-book', todo: true,
+            id: 'e-podreczniki', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-book',
             title: 'Cyfrowe podręczniki', was: 'ciężkich książek',
             sub: 'Możliwość korzystania z wielu podręczników w jednym lekkim urządzeniu.',
-            body: '<p>Ciężki plecak to codzienność wielu uczniów. Cyfrowe wersje podręczników i lektur pozwalają mieć wszystkie materiały w jednym lekkim urządzeniu. Darmowe materiały edukacyjne udostępnia m.in. rządowa Zintegrowana Platforma Edukacyjna (zpe.gov.pl), a wydawnictwa szkolne oferują wersje cyfrowe swoich podręczników. Opiszemy, na jakich urządzeniach najwygodniej z nich korzystać.</p>'
+            body:
+              '<p class="wft-lead">Podręczniki, lektury i zeszyty ćwiczeń w jednym urządzeniu zamiast kilku kilogramów papieru w plecaku.</p>' +
+              '<h3><span>1</span>Problem</h3><p>Główny Inspektor Sanitarny zaleca, by tornister z zawartością ważył nie więcej niż ok. 10% masy ciała ucznia (górna granica to 10–15%). Kontrole sanepidu regularnie pokazują, że wielu uczniów, zwłaszcza najmłodszych, nosi więcej.<a class="wft-cite" href="#zr-epod-1">[1]</a></p>' +
+              '<h3><span>2</span>Skąd wziąć cyfrowe materiały?</h3><ul>' +
+              '<li><strong>Zintegrowana Platforma Edukacyjna</strong> (zpe.gov.pl): bezpłatne e-materiały do wszystkich przedmiotów, przygotowane według podstawy programowej.</li>' +
+              '<li><strong>Wolne Lektury</strong> (wolnelektury.pl): bezpłatne lektury szkolne w formatach EPUB, MOBI i PDF, które działają na czytnikach E Ink.</li>' +
+              '<li><strong>Wydawnictwa szkolne</strong>: wiele podręczników ma wersje cyfrowe, zwykle dostępne w aplikacji lub przeglądarce, często z kodem dołączonym do papierowego wydania.</li></ul>' +
+              '<h3><span>3</span>Na jakim urządzeniu?</h3><ul>' +
+              '<li><strong>Czytnik E Ink 6–7″</strong>: idealny do lektur (EPUB), za mały do podręczników w PDF.</li>' +
+              '<li><strong>Tablet E Ink ok. 10″</strong>: wygodny do podręczników i ćwiczeń w PDF, z rysikiem do notatek. Modele z Androidem (np. BOOX) pozwalają zainstalować aplikacje wydawnictw, ale kolorowe ilustracje i animacje wyglądają na nich słabiej.</li>' +
+              '<li><strong>Zwykły tablet lub laptop</strong>: najlepszy do interaktywnych materiałów i filmów, ale też najbardziej rozpraszający.</li></ul>' +
+              '<h3><span>4</span>Korzyści dla dziecka</h3><ul><li>Lżejszy plecak.</li><li>Wszystkie materiały w jednym miejscu, z wyszukiwaniem i notatkami.</li><li>Na E Ink czyta się podobnie jak na papierze (zob. „Elektroniczny papier zamiast klasycznego ekranu”).</li></ul>' +
+              '<h3><span>5</span>Jak zacząć?</h3><ol class="wft-steps"><li>Zapytaj nauczycieli, czy w klasie można korzystać z wersji cyfrowej.</li><li>Sprawdź, w jakiej formie wydawca udostępnia podręcznik (PDF, aplikacja, przeglądarka).</li><li>Dopiero potem wybierz urządzenie, które ten format obsłuży.</li><li>Lektury pobieraj z Wolnych Lektur, a materiały dodatkowe z ZPE.</li></ol>' +
+              '<h3><span>6</span>Na co uważać?</h3><ul><li>Część wersji cyfrowych działa tylko w aplikacji wydawcy i nie da się ich wgrać na czytnik.</li><li>Licencje bywają czasowe (np. na rok szkolny).</li><li>Szkoła może nadal wymagać papierowych ćwiczeń. Cyfrowy podręcznik nie zawsze zastępuje wszystkie książki.</li><li>Urządzenie w plecaku też trzeba chronić: etui i ubezpieczenie warto rozważyć od początku.</li></ul>' +
+              '<div class="wft-src"><p>Źródła</p><ol><li><span id="zr-epod-1"></span><a href="https://www.mp.pl/pacjent/pediatria/aktualnosci/badania/73765,tornistry-szkolne-zalecenia-gis" target="_blank" rel="noopener">Tornistry szkolne: zalecenia GIS (mp.pl)</a></li><li><a href="https://zpe.gov.pl" target="_blank" rel="noopener">Zintegrowana Platforma Edukacyjna (zpe.gov.pl)</a></li><li><a href="https://wolnelektury.pl" target="_blank" rel="noopener">Wolne Lektury (wolnelektury.pl)</a></li></ol></div>',
+            brands: [{ name: 'ZPE (gov.pl)', country: 'Polska' }, { name: 'Wolne Lektury', country: 'Polska' }]
           }
         ]
       },
@@ -238,10 +265,20 @@ window.WFT_DATA = (function () {
             credit: 'Zdjęcie: materiały producenta (Xplora)'
           },
           {
-            id: 'telefon-e-ink', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-mobile', visual: crop.phone, todo: true,
-            title: 'Telefon E Ink', was: 'klasycznego smartfona',
-            sub: 'Alternatywa z ekranem przypominającym papier.',
-            body: '<p class="wft-lead">Smartfon z ekranem z elektronicznego papieru: działają rozmowy, wiadomości, mapy czy bilety, ale ekran jest matowy, zwykle czarno-biały i odświeża się wolniej.</p><h3>Co daje?</h3><ul><li>Przewijanie filmików i gier przestaje być atrakcyjne, a potrzebne funkcje zostają.</li><li>Ekran czytelny w słońcu, bateria na kilka dni.</li></ul><h3>Na co zwrócić uwagę?</h3><ul><li>Czy działają aplikacje potrzebne w szkole i do kontaktu z rodziną.</li><li>Czy telefon ma możliwość ograniczenia aplikacji (np. tryb dla dziecka).</li></ul>',
+            id: 'telefon-e-ink', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-mobile', visual: crop.phone,
+            title: 'Telefon E Ink: jak wybrać', was: 'klasycznego smartfona',
+            sub: 'Porównanie trzech rodzajów telefonów E Ink i pytania, które warto zadać przed zakupem.',
+            body:
+              '<p class="wft-lead">Telefon z ekranem z elektronicznego papieru: działają rozmowy, wiadomości, mapy czy bilety, ale ekran jest matowy, zwykle czarno-biały i odświeża się wolniej. Filmiki i gry tracą atrakcyjność, a potrzebne funkcje zostają.</p>' +
+              '<h3><span>1</span>Trzy rodzaje telefonów E Ink</h3><ul>' +
+              '<li><strong>Minimalistyczny, z własnym systemem</strong> (np. Mudita Kompakt): tylko wybrane aplikacje, bez sklepu Google Play. Najmniej rozpraszaczy, ale nie każda potrzebna aplikacja zadziała.</li>' +
+              '<li><strong>Pełny Android z kolorowym E Ink</strong> (np. Bigme HiBreak Pro Color): wszystkie aplikacje, łącznie z bankiem, biletami i komunikatorami, ale też media społecznościowe.</li>' +
+              '<li><strong>Pełny Android z czarno-białym E Ink</strong> (np. Hisense A9): najostrzejszy tekst i dobra bateria, ale ograniczona dostępność w Polsce.</li></ul>' +
+              '<h3><span>2</span>Dla kogo?</h3><p>Raczej dla nastolatków i dorosłych. Młodszym dzieciom zwykle wystarczy prosty telefon albo zegarek z funkcją telefonu (zob. „Telefon do komunikacji”).</p>' +
+              '<h3><span>3</span>Pytania przed zakupem</h3><ol class="wft-steps"><li>Jakie aplikacje są naprawdę potrzebne (dziennik, bilety, bank, komunikator klasy)?</li><li>Czy telefon je obsługuje, a jeśli tak, czy przy okazji nie otwiera drogi do wszystkiego innego?</li><li>Czy da się ograniczyć aplikacje i ustawić tryb skupienia?</li><li>Gdzie jest serwis i gwarancja, i czy telefon jest oficjalnie sprzedawany w Polsce?</li></ol>' +
+              '<h3><span>4</span>Co daje?</h3><ul><li>Mniej odruchowego sięgania po telefon.</li><li>Ekran czytelny w słońcu, bateria na kilka dni.</li><li>Można na nim wygodnie czytać.</li></ul>' +
+              '<h3><span>5</span>Na co uważać?</h3><ul><li>Na telefonie z pełnym Androidem sam ekran nie wystarczy: nadal potrzebne są ustawienia i zasady.</li><li>Słabszy aparat i wolniejszy ekran przy mapach i przewijaniu.</li><li>Wyższa cena niż w przypadku zwykłego smartfona o podobnych parametrach.</li></ul>' +
+              '<h3><span>6</span>Najpierw spróbuj za darmo</h3><p>Zanim kupisz nowy telefon, włącz w obecnym <strong>skalę szarości</strong> i wyłącz zbędne powiadomienia (zob. „Mniej bodźców, więcej koncentracji”). To dobry test, czy spokojniejszy ekran naprawdę pomaga.</p>',
             brands: [{ name: 'Mudita', country: 'Polska' }, { name: 'Hisense', country: 'Chiny' }, { name: 'Bigme', country: 'Chiny' }]
           },
           { ref: 'nauka/tablet-e-ink' },   // ten sam tablet E Ink co w module 1 (Adam: „w telefonach też mogą być tablety”)
@@ -269,10 +306,21 @@ window.WFT_DATA = (function () {
               '<h3><span>6</span>Rozmowa ważniejsza niż urządzenie</h3><p>Żaden telefon nie zastąpi rozmowy. Warto wspólnie ustalić, kiedy i po co dziecko korzysta z telefonu, gdzie telefon „śpi” w nocy i kiedy przyjdzie czas na kolejny krok. Przy zegarkach z lokalizacją dobrze jest od początku tłumaczyć, że to narzędzie bezpieczeństwa, a nie stałej kontroli.</p>'
           },
           {
-            id: 'media-spolecznosciowe', type: 'artykul', group: 'Poradniki', icon: 'fa-commenting-o', todo: true,
+            id: 'media-spolecznosciowe', type: 'artykul', group: 'Poradniki', icon: 'fa-commenting-o',
             title: 'Świadome korzystanie z mediów społecznościowych',
             sub: 'Rozwiązania pomagające zachować dostęp do komunikacji bez nadmiernego angażowania uwagi.',
-            body: '<p>Narzędzia kontroli rodzicielskiej, limity czasu, aplikacje „spowalniające” otwieranie serwisów i wspólne zasady rodzinne. Pokażemy, jak z nich korzystać, żeby chronić uwagę dziecka i nie odbierać mu kontaktu z rówieśnikami.</p>'
+            body:
+              '<p class="wft-lead">Media społecznościowe to dla nastolatków ważne miejsce kontaktu z rówieśnikami. Celem nie jest odcięcie od nich dziecka, tylko to, żeby ono korzystało z nich, a nie one z niego.</p>' +
+              '<h3><span>1</span>Problem</h3><p>Serwisy są projektowane tak, by zatrzymywać uwagę: niekończące się przewijanie, polubienia, powiadomienia, automatycznie odtwarzane filmy. Amerykański Naczelny Lekarz w 2023 r. ostrzegał, że brakuje dowodów, że media społecznościowe są bezpieczne dla zdrowia psychicznego dzieci i młodzieży, i zalecał ostrożność.<a class="wft-cite" href="#zr-ms-1">[1]</a></p>' +
+              '<h3><span>2</span>Wiek i przepisy</h3><ul><li>Większość serwisów wymaga w regulaminie ukończenia <strong>13 lat</strong>.</li><li>W Polsce, zgodnie z RODO, dane dziecka poniżej <strong>16 lat</strong> przetwarzane na podstawie zgody wymagają zgody lub aprobaty rodzica.<a class="wft-cite" href="#zr-ms-2">[2]</a></li><li>Niektóre kraje idą dalej: Australia od grudnia 2025 r. zakazuje kont w głównych serwisach osobom poniżej 16 lat. W Polsce trwa dyskusja o podobnych rozwiązaniach.</li></ul>' +
+              '<h3><span>3</span>Narzędzia, które pomagają</h3><ul>' +
+              '<li><strong>Kontrola rodzicielska w telefonie</strong>: Google Family Link (Android) i Czas przed ekranem (iPhone). Pozwalają ustawić limity czasu, godziny bez telefonu i zatwierdzanie nowych aplikacji.</li>' +
+              '<li><strong>Ustawienia w samych serwisach</strong>: konta nastolatków (np. na Instagramie), konto prywatne, ograniczenie wiadomości od nieznajomych, przypomnienia o przerwie.</li>' +
+              '<li><strong>Bariery w telefonie</strong>: wyłączone powiadomienia, aplikacje schowane w folderze albo używane tylko na komputerze, tryb skupienia w czasie nauki i snu.</li></ul>' +
+              '<h3><span>4</span>Zasady rodzinne</h3><ol class="wft-steps"><li>Ustalcie razem, kiedy i gdzie korzystamy (np. nie przy jedzeniu, telefon poza sypialnią na noc).</li><li>Zacznijcie od komunikatorów, a serwisy z niekończącym się przewijaniem odłóżcie na później.</li><li>Rozmawiajcie o tym, co dziecko widzi i jak się z tym czuje, a nie tylko o czasie.</li><li>Dorośli też się stosują: dzieci uczą się przez przykład.</li></ol>' +
+              '<h3><span>5</span>Kontakt z rówieśnikami</h3><p>Jeśli cała klasa umawia się w jednym komunikatorze, zakaz może wykluczyć dziecko z grupy. Pomaga rozmowa z innymi rodzicami i wspólne ustalenia dla klasy, np. późniejszy start z mediami społecznościowymi dla wszystkich.</p>' +
+              '<h3><span>6</span>Na co uważać?</h3><ul><li>Żadne narzędzie nie jest szczelne: nastolatki często znajdą obejście. Zaufanie i rozmowa działają lepiej niż sama kontrola.</li><li>Sygnały ostrzegawcze: gorszy sen, wycofanie, nerwowość bez telefonu, kontakt z nieznajomymi. Wtedy warto porozmawiać z pedagogiem lub psychologiem.</li></ul>' +
+              '<div class="wft-src"><p>Źródła</p><ol><li><span id="zr-ms-1"></span><a href="https://www.hhs.gov/sites/default/files/sg-youth-mental-health-social-media-advisory.pdf" target="_blank" rel="noopener">U.S. Surgeon General: Social Media and Youth Mental Health (2023)</a></li><li><span id="zr-ms-2"></span><a href="https://gdpr-text.com/pl/read/article-8/" target="_blank" rel="noopener">RODO, art. 8: warunki zgody dziecka</a></li></ol></div>'
           }
         ]
       },
@@ -459,8 +507,26 @@ window.WFT_DATA = (function () {
               '<h3>Co dają?</h3><ul><li>Każdy pokój ma własną temperaturę i harmonogram, np. chłodniej w sypialni dziecka w nocy, cieplej rano.</li><li>Mniej przegrzanych pomieszczeń, a suche, przegrzane powietrze to częsty problem zimą.</li><li>Głowicę zakłada się zamiast zwykłego pokrętła na kaloryferze.</li></ul>' +
               '<h3>Na co uważać?</h3><ul><li>Sprawdź zgodność z zaworami kaloryferów (producenci mają narzędzia do sprawdzenia).</li><li>Systemy „smart” zwykle wymagają aplikacji i bramki. Zwróć uwagę, czy działają też bez internetu i jakie dane zbierają.</li></ul>' +
               '<div class="wft-note"><p><strong>Na zdjęciu:</strong> głowica tado° Smart Radiator Thermostat X: montaż w kilka minut, wbudowany akumulator (bez wymiany baterii), sterowanie z aplikacji i harmonogramy. Do działania potrzebna jest bramka Bridge X albo inny router Thread w domu. Producent daje 10 lat gwarancji.</p></div>' },
-          { id: 'oswietlenie-aktywnosc', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-sun-o', todo: true, title: 'Oświetlenie dostosowane do aktywności', sub: 'Rozwiązania wspierające komfort podczas nauki, zabawy i odpoczynku.', body: '<p>Do nauki: lampa biurkowa z dobrym oddaniem barw, bez migotania, oświetlająca równomiernie cały blat. Do odpoczynku: ciepłe, rozproszone światło. Wyjaśnimy, co oznaczają luksy, CRI i temperatura barwowa.</p>' },
-          { id: 'czujniki-domowe', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-signal', visual: crop.air, todo: true, title: 'Domowe czujniki środowiskowe', sub: 'Urządzenia pozwalające kontrolować wybrane parametry otoczenia.', body: '<p>Stacje mierzące jednocześnie temperaturę, wilgotność, CO₂ i hałas. Opiszemy, jak wybrać takie, które działają bez chmury i nie zbierają niepotrzebnie danych o domownikach.</p>' }
+          { id: 'oswietlenie-aktywnosc', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-sun-o', title: 'Oświetlenie dostosowane do aktywności', sub: 'Rozwiązania wspierające komfort podczas nauki, zabawy i odpoczynku.',
+            body:
+              '<p class="wft-lead">Inne światło potrzebne jest do odrabiania lekcji, a inne wieczorem przed snem. Dobrze dobrane oświetlenie pomaga się skupić i spokojnie zasnąć.</p>' +
+              '<h3><span>1</span>Problem</h3><p>Częste sytuacje to nauka przy jednej lampie sufitowej, cień ręki na zeszycie, migoczące tanie żarówki LED albo bardzo jasne, chłodne światło późnym wieczorem.</p>' +
+              '<h3><span>2</span>Światło do nauki</h3><ul><li><strong>Dwa źródła</strong>: ogólne światło w pokoju i lampa na biurku, żeby blat nie był jasną wyspą w ciemnym pokoju.</li><li><strong>Równomiernie oświetlony blat</strong>. Dla porównania norma dla szkół przewiduje w salach lekcyjnych co najmniej 300 lx na ławkach.<a class="wft-cite" href="#zr-sw-1">[1]</a></li><li><strong>Lampa po przeciwnej stronie ręki piszącej</strong> (dla praworęcznych po lewej), żeby ręka nie rzucała cienia.</li><li><strong>Bez olśnienia</strong>: źródło światła schowane pod kloszem, nie świeci prosto w oczy ani nie odbija się w ekranie.</li></ul>' +
+              '<h3><span>3</span>Co oznaczają parametry na opakowaniu?</h3><ul><li><strong>CRI (Ra)</strong>: jak wiernie światło oddaje kolory. Do nauki co najmniej 80, lepiej 90 i więcej.</li><li><strong>Temperatura barwowa (K)</strong>: ok. 4000 K to światło neutralne do pracy, ok. 2700 K to ciepłe światło do odpoczynku.</li><li><strong>Brak migotania</strong> (opisywany jako „flicker free” lub „bez efektu stroboskopowego”): migotanie bywa niewidoczne, ale męczy oczy.</li><li><strong>Lumeny (lm)</strong>: ile światła daje żarówka. Waty mówią tylko o zużyciu prądu.</li></ul>' +
+              '<h3><span>4</span>Światło wieczorem</h3><p>Jasne, chłodne światło wieczorem, także z ekranów, może opóźniać wydzielanie melatoniny i zasypianie. W badaniu z 2015 r. czytanie przed snem na świecącym tablecie opóźniało senność w porównaniu z drukowaną książką.<a class="wft-cite" href="#zr-sw-2">[2]</a> Po kolacji warto przejść na ciepłe, przygaszone światło (zob. moduł „Sen i odpoczynek”).</p>' +
+              '<h3><span>5</span>Jak to ustawić w domu?</h3><ol class="wft-steps"><li>Sprawdź, czy na biurku nie ma cienia ręki ani odblasków na kartce i ekranie.</li><li>Do lampy biurkowej wybierz żarówkę neutralną (ok. 4000 K) z CRI 90 i więcej.</li><li>W sypialni zamontuj ciepłe źródła z możliwością przyciemniania.</li><li>Jeśli masz inteligentne żarówki, ustaw harmonogram: neutralne po południu, ciepłe i przygaszone wieczorem.</li></ol>' +
+              '<h3><span>6</span>Na co uważać?</h3><ul><li>Lampy „dla dzieci” z kolorowymi efektami świetlnymi nadają się do zabawy, nie do nauki.</li><li>Okulary i filtry „blokujące niebieskie światło” nie zastąpią przygaszenia światła i odłożenia ekranu.</li><li>Dzienne światło jest najlepsze: biurko blisko okna, ale tak, żeby słońce nie świeciło w oczy ani w ekran.</li></ul>' +
+              '<div class="wft-src"><p>Źródła</p><ol><li><span id="zr-sw-1"></span><a href="https://core.ac.uk/works/26132354" target="_blank" rel="noopener">Oświetlenie sal lekcyjnych wg PN-EN 12464-1 (badanie, core.ac.uk)</a></li><li><span id="zr-sw-2"></span>Chang A.-M. i in. (2015). Evening use of light-emitting eReaders negatively affects sleep. <a href="https://pubmed.ncbi.nlm.nih.gov/25535358/" target="_blank" rel="noopener">PNAS, PubMed 25535358</a></li></ol></div>' },
+          { id: 'czujniki-domowe', type: 'urzadzenie', group: 'Urządzenia', icon: 'fa-signal', visual: crop.air, title: 'Domowe czujniki środowiskowe', sub: 'Urządzenia pozwalające kontrolować wybrane parametry otoczenia.',
+            body:
+              '<p class="wft-lead">Duszno, za sucho, za ciepło? Prosty czujnik pokazuje to liczbami, a wtedy łatwiej wiedzieć, kiedy otworzyć okno, włączyć nawilżacz albo skręcić kaloryfer.</p>' +
+              '<h3><span>1</span>Problem</h3><p>Wielu parametrów powietrza nie czujemy, dopóki nie są wyraźnie złe. Dziecko uczy się w zamkniętym pokoju, w nocy śpi przy zamkniętych drzwiach, a zimą kaloryfery wysuszają powietrze.</p>' +
+              '<h3><span>2</span>Co warto mierzyć?</h3><ul><li><strong>CO₂</strong>: najlepszy wskaźnik, czy pokój jest wietrzony. Jako orientacyjną granicę dobrego powietrza w pomieszczeniach często przyjmuje się ok. 1000 ppm.</li><li><strong>Wilgotność</strong>: najczęściej zaleca się ok. 40–60%. Powietrze bardziej suche podrażnia śluzówki, bardziej wilgotne sprzyja pleśni i roztoczom.</li><li><strong>Temperatura</strong>: w sypialni zwykle lepiej śpi się w chłodniejszym pomieszczeniu.</li><li><strong>Pył PM2,5</strong>: ważny w sezonie grzewczym i przy smogu. WHO zaleca, by średnie dobowe stężenie nie przekraczało 15 µg/m³.<a class="wft-cite" href="#zr-cz-1">[1]</a></li></ul>' +
+              '<h3><span>3</span>Jak rozpoznać dobry czujnik?</h3><ul><li><strong>CO₂ mierzony czujnikiem NDIR</strong> (optycznym). Tanie urządzenia często podają tylko „eCO₂” wyliczane z innych gazów. To szacunek, a nie pomiar.</li><li><strong>Czytelny wyświetlacz</strong>, najlepiej E Ink lub z kolorami (zielony, żółty, czerwony), żeby dziecko samo widziało, kiedy wietrzyć.</li><li><strong>Działanie bez chmury</strong>: dane widoczne na urządzeniu lub w aplikacji przez Bluetooth, bez obowiązkowego konta.</li><li><strong>Bateria lub zasilanie</strong>: urządzenia na baterie można postawić w dowolnym miejscu, np. przy łóżku.</li></ul>' +
+              '<h3><span>4</span>Jak korzystać?</h3><ol class="wft-steps"><li>Postaw czujnik tam, gdzie dziecko się uczy lub śpi, na wysokości głowy, z dala od okna i kaloryfera.</li><li>Przez tydzień obserwujcie wyniki: kiedy rośnie CO₂, kiedy spada wilgotność.</li><li>Ustalcie proste reguły, np. wietrzenie na przerwie w nauce, gdy wskaźnik zrobi się żółty.</li><li>Dopiero gdy pomiary pokażą stały problem, rozważ zakup nawilżacza lub oczyszczacza.</li></ol>' +
+              '<h3><span>5</span>Korzyści dla dziecka</h3><ul><li>Świeże powietrze przy nauce i w nocy.</li><li>Mniej podrażnień przy suchym powietrzu zimą.</li><li>Dziecko uczy się dbać o otoczenie na podstawie danych, a nie „na oko”.</li></ul>' +
+              '<h3><span>6</span>Na co uważać?</h3><ul><li>Czujnik niczego nie naprawia, tylko pokazuje problem. Najtańszym „urządzeniem” jest otwarte okno.</li><li>Inteligentne stacje pogodowe często wymagają konta i wysyłają dane do chmury. Sprawdź, jakie dane zbierają.</li><li>Konkretny czujnik CO₂ opisujemy w temacie „Czujniki jakości powietrza” w module „Woda i środowisko”.</li></ul>' +
+              '<div class="wft-src"><p>Źródła</p><ol><li><span id="zr-cz-1"></span><a href="https://www.who.int/publications/i/item/9789240034228" target="_blank" rel="noopener">WHO Global Air Quality Guidelines (2021)</a></li></ol></div>' }
         ]
       },
 
